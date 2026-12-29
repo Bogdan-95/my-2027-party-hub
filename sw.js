@@ -1,7 +1,8 @@
-const CACHE_NAME = "ny-2027-hub-v1";
+const CACHE_NAME = "ny-2027-hub-v2";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./assets/ascii-tree.js",
   "./manifest.webmanifest",
   "./assets/icon-192.png",
   "./assets/icon-512.png",

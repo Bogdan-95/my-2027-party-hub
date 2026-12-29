@@ -157,6 +157,16 @@ def test_core_features_present_in_index() -> None:
     assert re.search(r"AudioContext|webkitAudioContext", html), "Не найден Web Audio API"
 
 
+
+
+def test_ascii_tree_module_wired() -> None:
+    js_path = ROOT / "assets" / "ascii-tree.js"
+    assert js_path.exists() and js_path.stat().st_size > 1000, "assets/ascii-tree.js отсутствует"
+    assert "ascii-tree.js" in read_index(), "assets/ascii-tree.js не подключён в index.html"
+    sw_text = (ROOT / "sw.js").read_text(encoding="utf-8")
+    assert "ascii-tree.js" in sw_text, "assets/ascii-tree.js не добавлен в sw.js"
+
+
 if __name__ == "__main__":
     tests = [v for k, v in list(globals().items()) if k.startswith("test_") and callable(v)]
     failed = 0
