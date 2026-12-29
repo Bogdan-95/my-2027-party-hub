@@ -1,0 +1,2475 @@
+<!doctype html>
+<html lang="ru" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#050b09" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="НГ 2027 Hub" />
+
+    <!-- PWA и иконки для GitHub Pages -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="./assets/icon-192.png"
+    />
+    <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+
+    <!-- Open Graph для красивого превью в MAX / Telegram -->
+    <meta property="og:title" content="Новый год 2027 — Party Hub" />
+    <meta
+      property="og:description"
+      content="Интерактивный центр праздника для 8 взрослых и детей: игры без регистрации, танцы, караоке (YouTube и RuTube), фанты и табло ведущего."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+
+    <title>Новый год 2027 — Party Hub</title>
+
+    <!-- Шрифты: Inter и JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+              mono: [
+                "JetBrains Mono",
+                "ui-monospace",
+                "SFMono-Regular",
+                "Menlo",
+                "monospace",
+              ],
+            },
+            colors: {
+              obsidian: "#050b09",
+              spruceDark: "#0a1a14",
+              cardBg: "#0b1712",
+              goldWarm: "#f5c451",
+              goldRich: "#d4af37",
+              emeraldRich: "#10b981",
+              spruceDeep: "#0f5132",
+              fieryRed: "#dc2626",
+              fieryOrange: "#f97316",
+              ivory: "#f8f5ec",
+              sageGold: "#a7c4b5",
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      :root {
+        color-scheme: dark;
+        --safe-top: env(safe-area-inset-top, 0px);
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      body {
+        background-color: #050b09;
+        background-image:
+          radial-gradient(
+            circle at 50% 8%,
+            rgba(13, 74, 48, 0.42) 0%,
+            transparent 52%
+          ),
+          radial-gradient(
+            circle at 85% 22%,
+            rgba(212, 175, 55, 0.14) 0%,
+            transparent 42%
+          ),
+          radial-gradient(
+            circle at 18% 72%,
+            rgba(220, 38, 38, 0.12) 0%,
+            transparent 45%
+          ),
+          radial-gradient(
+            circle at 80% 85%,
+            rgba(249, 115, 22, 0.1) 0%,
+            transparent 40%
+          ),
+          linear-gradient(180deg, #050b09 0%, #0a1a14 50%, #050b09 100%);
+        color: #f8f5ec;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* Тонкий золотой скроллбар */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #050b09;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(212, 175, 55, 0.35);
+        border-radius: 9999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #f5c451;
+      }
+
+      /* Канвасы поверх интерфейса — СТРОГО pointer-events: none, чтобы никогда не блокировать клики */
+      #sparkCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none !important;
+        z-index: 60;
+      }
+
+      #snowCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none !important;
+        z-index: 1;
+      }
+
+      /* Карточки в палитре «АРИСТОКРАТЪ 2027» */
+      .aristocrat-card {
+        background: linear-gradient(
+          155deg,
+          rgba(11, 23, 18, 0.94),
+          rgba(6, 14, 11, 0.92)
+        );
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        box-shadow:
+          0 10px 28px -12px rgba(0, 0, 0, 0.7),
+          inset 0 1px 0 rgba(245, 196, 81, 0.08);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        transition:
+          transform 0.2s ease,
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .aristocrat-card:hover {
+        border-color: rgba(245, 196, 81, 0.65);
+        box-shadow: 0 14px 34px -10px rgba(212, 175, 55, 0.18);
+      }
+
+      .gold-text-glow {
+        text-shadow: 0 0 18px rgba(245, 196, 81, 0.45);
+      }
+
+      /* Активная вкладка навигации */
+      .nav-btn[data-active="true"] {
+        color: #f5c451;
+        background: rgba(212, 175, 55, 0.16);
+        border-color: rgba(245, 196, 81, 0.55);
+        box-shadow: 0 0 16px rgba(245, 196, 81, 0.16);
+      }
+
+      /* Безопасные отступы для iPhone Safari / Yandex */
+      .safe-top {
+        padding-top: max(0.75rem, var(--safe-top));
+      }
+      .safe-bottom {
+        padding-bottom: max(0.6rem, var(--safe-bottom));
+      }
+      .main-bottom-pad {
+        padding-bottom: calc(6rem + var(--safe-bottom));
+      }
+      @media (min-width: 768px) {
+        .main-bottom-pad {
+          padding-bottom: 3rem;
+        }
+      }
+
+      /* Анимация живой SVG-ёлочки */
+      @keyframes treeSway {
+        0%,
+        100% {
+          transform: rotate(-1.4deg) scale(1);
+        }
+        50% {
+          transform: rotate(1.4deg) scale(1.012);
+        }
+      }
+      @keyframes starPulse {
+        0%,
+        100% {
+          transform: scale(1);
+          filter: drop-shadow(0 0 8px rgba(245, 196, 81, 0.85));
+        }
+        50% {
+          transform: scale(1.14);
+          filter: drop-shadow(0 0 18px rgba(245, 196, 81, 1));
+        }
+      }
+      @keyframes ornamentTwinkle {
+        0%,
+        100% {
+          opacity: 0.55;
+          transform: scale(0.92);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.18);
+        }
+      }
+      @keyframes garlandShimmer {
+        0%,
+        100% {
+          stroke-opacity: 0.45;
+        }
+        50% {
+          stroke-opacity: 1;
+        }
+      }
+
+      .svg-tree-sway {
+        transform-origin: 50% 92%;
+        animation: treeSway 4.2s ease-in-out infinite;
+      }
+      .svg-star-pulse {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: starPulse 2.1s ease-in-out infinite;
+      }
+      .svg-ornament {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: ornamentTwinkle 2s ease-in-out infinite;
+      }
+      .svg-ornament-d1 {
+        animation-delay: 0.35s;
+      }
+      .svg-ornament-d2 {
+        animation-delay: 0.75s;
+      }
+      .svg-ornament-d3 {
+        animation-delay: 1.15s;
+      }
+      .svg-ornament-d4 {
+        animation-delay: 1.55s;
+      }
+      .svg-garland {
+        animation: garlandShimmer 2.6s ease-in-out infinite;
+      }
+
+      /* Анимация перебора рулетки фантов */
+      @keyframes slotPulse {
+        0%,
+        100% {
+          transform: scale(1);
+          border-color: rgba(249, 115, 22, 0.65);
+        }
+        50% {
+          transform: scale(1.015);
+          border-color: rgba(245, 196, 81, 0.95);
+        }
+      }
+      .slot-spinning {
+        animation: slotPulse 0.18s infinite ease-in-out;
+      }
+    </style>
+  </head>
+  <body
+    class="font-sans antialiased selection:bg-goldRich/30 selection:text-ivory"
+  >
+    <!-- Глобальный канвас для искр при нажатии на меню -->
+    <canvas id="sparkCanvas" aria-hidden="true"></canvas>
+
+    <!-- Тост-уведомления (вместо alert) -->
+    <div
+      id="toast"
+      role="status"
+      aria-live="polite"
+      class="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-cardBg border border-goldWarm/60 text-goldWarm font-mono text-xs sm:text-sm shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-[-8px]"
+    >
+      Готово!
+    </div>
+
+    <!-- Модальное окно подтверждения (вместо confirm) -->
+    <div
+      id="confirmModal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+    >
+      <div
+        class="aristocrat-card rounded-2xl max-w-sm w-full p-6 border-fieryRed/60 shadow-2xl"
+      >
+        <h3 class="text-lg font-semibold text-ivory mb-2" id="confirmTitle">
+          Подтвердите действие
+        </h3>
+        <p class="text-sm text-sageGold mb-5" id="confirmText">Вы уверены?</p>
+        <div class="flex gap-3 justify-end">
+          <button
+            id="confirmCancelBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl border border-goldRich/35 text-ivory/85 hover:bg-goldRich/10 text-sm font-medium transition"
+          >
+            Отмена
+          </button>
+          <button
+            id="confirmOkBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-fieryRed hover:bg-red-500 text-white text-sm font-semibold transition"
+          >
+            Да, сбросить
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Модальное окно встроенного раннера тестов -->
+    <div
+      id="testModal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+    >
+      <div
+        class="aristocrat-card rounded-2xl max-w-lg w-full p-5 sm:p-6 border-goldWarm/50 shadow-2xl max-h-[85dvh] flex flex-col"
+      >
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="text-lg font-bold text-goldWarm flex items-center gap-2">
+            🧪 Диагностика системы
+          </h3>
+          <button
+            id="closeTestModalBtn"
+            type="button"
+            class="w-8 h-8 rounded-lg border border-goldRich/35 text-ivory/80 hover:text-white hover:border-goldWarm transition"
+          >
+            ✕
+          </button>
+        </div>
+        <div
+          id="testSummary"
+          class="font-mono text-xs sm:text-sm px-3 py-2 rounded-xl bg-obsidian/80 border border-goldRich/30 mb-3 text-ivory"
+        >
+          Запуск проверок...
+        </div>
+        <ul
+          id="testResultsList"
+          class="space-y-2 overflow-y-auto pr-1 text-xs sm:text-sm flex-1"
+        >
+          <!-- Результаты тестов -->
+        </ul>
+        <div class="mt-4 flex justify-end gap-2">
+          <button
+            id="rerunTestsBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-goldWarm/20 border border-goldWarm/50 text-goldWarm text-sm font-semibold hover:bg-goldWarm/30 transition"
+          >
+            Повторить тесты
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+       HERO / ЭКРАН ПРИВЕТСТВИЯ С АНИМИРОВАННОЙ SVG-ЁЛКОЙ И JINGLE BELLS
+       ========================================================= -->
+    <section
+      id="hero"
+      class="relative min-h-[100dvh] flex flex-col items-center justify-between px-4 py-6 safe-top overflow-hidden"
+    >
+      <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+      <!-- Верхняя панель -->
+      <header
+        class="relative z-10 w-full max-w-5xl flex items-center justify-between gap-2"
+      >
+        <div
+          class="flex items-center gap-2 font-mono text-xs sm:text-sm text-goldWarm bg-cardBg/85 border border-goldRich/35 rounded-full px-3.5 py-1.5"
+        >
+          <span
+            class="w-2 h-2 rounded-full bg-fieryOrange animate-pulse"
+          ></span>
+          <span>ВСТРЕЧАЕМ 2027</span>
+        </div>
+        <div
+          class="font-mono text-[11px] sm:text-xs text-sageGold bg-cardBg/80 border border-goldRich/25 rounded-full px-3 py-1.5"
+        >
+          8 взрослых + дети
+        </div>
+      </header>
+
+      <!-- Центр: живая SVG-ёлочка + кнопка Jingle Bells + таймер МСК -->
+      <div
+        class="relative z-10 flex flex-col items-center text-center my-auto py-3 w-full max-w-3xl"
+      >
+        <div
+          class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.28em] text-goldWarm/90 mb-2"
+        >
+          Новогодняя ночь • 2027
+        </div>
+
+        <!-- Многослойная анимированная SVG-ёлка -->
+        <div class="relative mb-3 flex items-center justify-center">
+          <div
+            class="absolute w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-emeraldRich/15 blur-3xl pointer-events-none"
+          ></div>
+          <svg
+            id="christmasTreeSvg"
+            viewBox="0 0 240 280"
+            class="w-48 h-56 sm:w-60 sm:h-72 drop-shadow-[0_12px_28px_rgba(0,0,0,0.65)]"
+            role="img"
+            aria-label="Анимированная новогодняя ёлка"
+          >
+            <defs>
+              <linearGradient
+                id="spruceGrad1"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="100%"
+              >
+                <stop offset="0%" stop-color="#16a34a" />
+                <stop offset="55%" stop-color="#0f5132" />
+                <stop offset="100%" stop-color="#072e1c" />
+              </linearGradient>
+              <linearGradient
+                id="spruceGrad2"
+                x1="0%"
+                y1="0%"
+                x2="0%"
+                y2="100%"
+              >
+                <stop offset="0%" stop-color="#10b981" />
+                <stop offset="60%" stop-color="#0c4a2e" />
+                <stop offset="100%" stop-color="#062819" />
+              </linearGradient>
+              <linearGradient
+                id="goldStarGrad"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="100%"
+              >
+                <stop offset="0%" stop-color="#fef08a" />
+                <stop offset="50%" stop-color="#f5c451" />
+                <stop offset="100%" stop-color="#b45309" />
+              </linearGradient>
+              <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#451a03" />
+                <stop offset="50%" stop-color="#78350f" />
+                <stop offset="100%" stop-color="#3b1602" />
+              </linearGradient>
+            </defs>
+
+            <!-- Тень под ёлкой -->
+            <ellipse
+              cx="120"
+              cy="264"
+              rx="74"
+              ry="10"
+              fill="rgba(0,0,0,0.55)"
+            />
+
+            <!-- Ствол -->
+            <rect
+              x="106"
+              y="222"
+              width="28"
+              height="40"
+              rx="5"
+              fill="url(#trunkGrad)"
+              stroke="#d4af37"
+              stroke-opacity="0.3"
+            />
+
+            <!-- Анимированная крона -->
+            <g class="svg-tree-sway">
+              <!-- Нижний ярус -->
+              <path
+                d="M120 142 L34 232 Q120 245 206 232 Z"
+                fill="url(#spruceGrad1)"
+                stroke="#d4af37"
+                stroke-width="1.2"
+                stroke-opacity="0.45"
+              />
+              <!-- Средний ярус -->
+              <path
+                d="M120 96 L48 182 Q120 194 192 182 Z"
+                fill="url(#spruceGrad2)"
+                stroke="#d4af37"
+                stroke-width="1.2"
+                stroke-opacity="0.5"
+              />
+              <!-- Верхний ярус -->
+              <path
+                d="M120 56 L66 132 Q120 142 174 132 Z"
+                fill="url(#spruceGrad1)"
+                stroke="#d4af37"
+                stroke-width="1.2"
+                stroke-opacity="0.55"
+              />
+              <!-- Макушка -->
+              <path
+                d="M120 32 L86 84 Q120 92 154 84 Z"
+                fill="url(#spruceGrad2)"
+                stroke="#f5c451"
+                stroke-width="1.2"
+                stroke-opacity="0.6"
+              />
+
+              <!-- Золотые гирлянды -->
+              <path
+                class="svg-garland"
+                d="M88 80 Q120 94 152 79"
+                fill="none"
+                stroke="#f5c451"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-dasharray="4 5"
+              />
+              <path
+                class="svg-garland"
+                d="M68 126 Q120 146 172 124"
+                fill="none"
+                stroke="#f5c451"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-dasharray="5 5"
+              />
+              <path
+                class="svg-garland"
+                d="M52 176 Q120 200 188 174"
+                fill="none"
+                stroke="#f97316"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-dasharray="5 6"
+              />
+              <path
+                class="svg-garland"
+                d="M40 224 Q120 246 200 222"
+                fill="none"
+                stroke="#f5c451"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-dasharray="5 6"
+              />
+
+              <!-- Мерцающие золотые и огненно-красные шары -->
+              <circle
+                class="svg-ornament"
+                cx="106"
+                cy="76"
+                r="4.5"
+                fill="#dc2626"
+              />
+              <circle
+                class="svg-ornament svg-ornament-d2"
+                cx="136"
+                cy="78"
+                r="4.5"
+                fill="#f5c451"
+              />
+              <circle
+                class="svg-ornament svg-ornament-d1"
+                cx="92"
+                cy="118"
+                r="5.5"
+                fill="#f5c451"
+              />
+              <circle
+                class="svg-ornament svg-ornament-d3"
+                cx="122"
+                cy="126"
+                r="6"
+                fill="#dc2626"
+              />
+              <circle
+                class="svg-ornament svg-ornament-d4"
+                cx="152"
+                cy="116"
+                r="5"
+                fill="#f97316"
+              />
+              <circle
+                class="svg-ornament svg-ornament-d2"
+                cx="76"
+                cy="166"
+                r="6"
+                fill="#dc2626"
+              />
+              <circle
+                class="svg-ornament"
+                cx="112"
+                cy="174"
+                r="6.5"
+                fill="#f5c451"
+              />
+              <circle
+                class="svg-ornament svg-ornament-d3"
+                cx="148"
+                cy="168"
+                r="6"
+                fill="#dc2626"
+              />
+              <circle
+                class="svg-ornament svg-ornament-d1"
+                cx="172"
+                cy="176"
+                r="5"
+                fill="#f5c451"
+              />
+              <circle
+                class="svg-ornament svg-ornament-d4"
+                cx="64"
+                cy="216"
+                r="6.5"
+                fill="#f5c451"
+              />
+              <circle
+                class="svg-ornament svg-ornament-d1"
+                cx="102"
+                cy="222"
+                r="7"
+                fill="#dc2626"
+              />
+              <circle
+                class="svg-ornament svg-ornament-d2"
+                cx="142"
+                cy="220"
+                r="6.5"
+                fill="#f97316"
+              />
+              <circle
+                class="svg-ornament"
+                cx="178"
+                cy="215"
+                r="6"
+                fill="#f5c451"
+              />
+
+              <!-- Пульсирующая золотая звезда на макушке -->
+              <polygon
+                class="svg-star-pulse"
+                points="120,8 125.5,21 139.5,22 128.8,31 132,44.5 120,37 108,44.5 111.2,31 100.5,22 114.5,21"
+                fill="url(#goldStarGrad)"
+                stroke="#fef08a"
+                stroke-width="1"
+              />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Кнопка включения мелодии Jingle Bells -->
+        <button
+          id="musicToggleBtn"
+          type="button"
+          class="mb-5 inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-cardBg/90 border border-goldWarm/55 text-goldWarm font-semibold text-sm shadow-[0_0_20px_rgba(212,175,55,0.2)] hover:bg-goldWarm/15 transition active:scale-95"
+        >
+          <span id="musicBtnIcon">🎵</span>
+          <span id="musicBtnText">Включить Jingle Bells</span>
+        </button>
+
+        <!-- Таймер обратного отсчёта по Московскому времени (UTC+3) -->
+        <div class="w-full max-w-lg mb-6">
+          <div
+            id="countdownLabel"
+            class="font-mono text-[11px] sm:text-xs text-sageGold mb-2.5 tracking-wider"
+          >
+            ДО КУРАНТОВ В МОСКВЕ (МСК / UTC+3)
+          </div>
+          <div class="grid grid-cols-4 gap-2 sm:gap-3 font-mono">
+            <div class="aristocrat-card rounded-2xl py-2.5 sm:py-3 px-1">
+              <div
+                id="cdDays"
+                class="text-xl sm:text-3xl font-bold text-goldWarm gold-text-glow"
+              >
+                00
+              </div>
+              <div class="text-[10px] sm:text-xs text-sageGold mt-0.5">
+                дней
+              </div>
+            </div>
+            <div class="aristocrat-card rounded-2xl py-2.5 sm:py-3 px-1">
+              <div
+                id="cdHours"
+                class="text-xl sm:text-3xl font-bold text-ivory"
+              >
+                00
+              </div>
+              <div class="text-[10px] sm:text-xs text-sageGold mt-0.5">
+                часов
+              </div>
+            </div>
+            <div class="aristocrat-card rounded-2xl py-2.5 sm:py-3 px-1">
+              <div id="cdMins" class="text-xl sm:text-3xl font-bold text-ivory">
+                00
+              </div>
+              <div class="text-[10px] sm:text-xs text-sageGold mt-0.5">
+                минут
+              </div>
+            </div>
+            <div class="aristocrat-card rounded-2xl py-2.5 sm:py-3 px-1">
+              <div
+                id="cdSecs"
+                class="text-xl sm:text-3xl font-bold text-fieryOrange"
+              >
+                00
+              </div>
+              <div class="text-[10px] sm:text-xs text-sageGold mt-0.5">
+                секунд
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Кнопка входа в праздник -->
+        <button
+          id="enterPartyBtn"
+          type="button"
+          class="group inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-goldRich via-goldWarm to-goldRich text-obsidian font-extrabold text-base sm:text-lg shadow-[0_0_30px_rgba(245,196,81,0.4)] hover:shadow-[0_0_40px_rgba(245,196,81,0.6)] transition-all duration-200 active:scale-95"
+        >
+          <span>Войти в праздник</span>
+          <span
+            class="font-mono text-xl group-hover:translate-y-0.5 transition-transform"
+            >↓</span
+          >
+        </button>
+      </div>
+
+      <div class="relative z-10 font-mono text-[11px] text-sageGold/60">
+        my-2027-party-hub
+      </div>
+    </section>
+
+    <!-- =========================================================
+       ОСНОВНОЙ ХАБ (НАВИГАЦИЯ + КОНТЕНТ)
+       ========================================================= -->
+    <div id="hub" class="relative z-10 min-h-screen flex flex-col">
+      <!-- Десктопная верхняя навигация -->
+      <nav
+        class="hidden md:block sticky top-0 z-40 bg-obsidian/90 backdrop-blur-xl border-b border-goldRich/30"
+      >
+        <div
+          class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4"
+        >
+          <div
+            class="flex items-center gap-2 font-mono text-sm font-bold text-goldWarm whitespace-nowrap"
+          >
+            <span>🎄</span>
+            <span>НГ 2027</span>
+          </div>
+
+          <div class="flex items-center gap-1.5" id="desktopNav">
+            <button
+              type="button"
+              data-tab="games"
+              data-spark="#10b981"
+              data-active="true"
+              class="nav-btn px-3.5 py-2 rounded-xl border border-transparent text-sm font-medium text-ivory/80 hover:text-goldWarm transition"
+            >
+              🎮 Игры
+            </button>
+            <button
+              type="button"
+              data-tab="dances"
+              data-spark="#f97316"
+              data-active="false"
+              class="nav-btn px-3.5 py-2 rounded-xl border border-transparent text-sm font-medium text-ivory/80 hover:text-goldWarm transition"
+            >
+              💃 Танцы
+            </button>
+            <button
+              type="button"
+              data-tab="karaoke"
+              data-spark="#f5c451"
+              data-active="false"
+              class="nav-btn px-3.5 py-2 rounded-xl border border-transparent text-sm font-medium text-ivory/80 hover:text-goldWarm transition"
+            >
+              🎤 Караоке
+            </button>
+            <button
+              type="button"
+              data-tab="fants"
+              data-spark="#dc2626"
+              data-active="false"
+              class="nav-btn px-3.5 py-2 rounded-xl border border-transparent text-sm font-medium text-ivory/80 hover:text-goldWarm transition"
+            >
+              🎲 Фанты
+            </button>
+            <button
+              type="button"
+              data-tab="scoreboard"
+              data-spark="#d4af37"
+              data-active="false"
+              class="nav-btn px-3.5 py-2 rounded-xl border border-transparent text-sm font-medium text-ivory/80 hover:text-goldWarm transition"
+            >
+              🏆 Табло
+            </button>
+            <button
+              type="button"
+              data-tab="plan"
+              data-spark="#a7c4b5"
+              data-active="false"
+              class="nav-btn px-3.5 py-2 rounded-xl border border-transparent text-sm font-medium text-ivory/80 hover:text-goldWarm transition"
+            >
+              🗓 План и дети
+            </button>
+          </div>
+
+          <div
+            id="desktopUserBadge"
+            class="font-mono text-xs px-3 py-1.5 rounded-full bg-cardBg border border-goldRich/35 text-sageGold whitespace-nowrap"
+          >
+            Гость
+          </div>
+        </div>
+      </nav>
+
+      <!-- Мобильная верхняя плашка статуса -->
+      <div
+        class="md:hidden sticky top-0 z-30 bg-obsidian/90 backdrop-blur-lg border-b border-goldRich/25 px-4 py-2.5 flex items-center justify-between"
+      >
+        <div
+          class="font-mono text-sm font-bold text-goldWarm flex items-center gap-1.5"
+        >
+          <span>🎄</span>
+          <span>НГ 2027 Hub</span>
+        </div>
+        <div
+          id="mobileUserBadge"
+          class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-cardBg border border-goldRich/35 text-sageGold truncate max-w-[190px]"
+        >
+          Гость
+        </div>
+      </div>
+
+      <!-- Контейнер вкладок -->
+      <main class="flex-1 max-w-6xl w-full mx-auto px-4 pt-6 main-bottom-pad">
+        <!-- =====================================================
+           ВКЛАДКА 1: ИГРЫ
+           ===================================================== -->
+        <section id="tab-games" class="tab-panel space-y-5">
+          <div
+            class="flex flex-col sm:flex-row sm:items-end justify-between gap-2"
+          >
+            <div>
+              <h2
+                class="text-2xl sm:text-3xl font-bold text-ivory flex items-center gap-2"
+              >
+                <span class="text-goldWarm">🎮</span> Браузерные игры
+              </h2>
+              <p class="text-sm text-sageGold mt-1">
+                Бесплатные игры без регистрации — открываются прямо в Safari,
+                Яндекс Браузере и на ПК.
+              </p>
+            </div>
+            <div
+              id="gamesProgress"
+              class="font-mono text-xs px-3 py-1.5 rounded-full bg-cardBg border border-goldRich/35 text-goldWarm self-start sm:self-auto"
+            >
+              Сыграно: 0 / 8
+            </div>
+          </div>
+
+          <div
+            id="gamesGrid"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+          >
+            <!-- Карточки рендерятся из JS -->
+          </div>
+        </section>
+
+        <!-- =====================================================
+           ВКЛАДКА 2: ТАНЦЫ
+           ===================================================== -->
+        <section id="tab-dances" class="tab-panel hidden space-y-5">
+          <div>
+            <h2
+              class="text-2xl sm:text-3xl font-bold text-ivory flex items-center gap-2"
+            >
+              <span class="text-fieryOrange">💃</span> Танцевальные баттлы на ТВ
+            </h2>
+            <p class="text-sm text-sageGold mt-1">
+              Открывайте на телевизоре или ноутбуке — отличный способ размяться
+              после застолья.
+            </p>
+          </div>
+
+          <div id="dancesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Карточки рендерятся из JS -->
+          </div>
+        </section>
+
+        <!-- =====================================================
+           ВКЛАДКА 3: КАРАОКЕ
+           ===================================================== -->
+        <section id="tab-karaoke" class="tab-panel hidden space-y-5">
+          <div>
+            <h2
+              class="text-2xl sm:text-3xl font-bold text-ivory flex items-center gap-2"
+            >
+              <span class="text-goldWarm">🎤</span> Караоке
+            </h2>
+            <p class="text-sm text-sageGold mt-1">
+              Готовые подборки в один клик — работают и на
+              <strong>YouTube</strong>, и на <strong>RuTube</strong>.
+            </p>
+          </div>
+
+          <div
+            id="karaokeGrid"
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+          >
+            <!-- Плитки рендерятся из JS -->
+          </div>
+        </section>
+
+        <!-- =====================================================
+           ВКЛАДКА 4: ФАНТЫ / НАКАЗАНИЯ
+           ===================================================== -->
+        <section id="tab-fants" class="tab-panel hidden space-y-6">
+          <div
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
+            <div>
+              <h2
+                class="text-2xl sm:text-3xl font-bold text-ivory flex items-center gap-2"
+              >
+                <span class="text-fieryRed">🎲</span> Генератор фантов
+              </h2>
+              <p class="text-sm text-sageGold mt-1">
+                Весёлые задания для проигравших без пошлости. Защита от повтора
+                подряд включена.
+              </p>
+            </div>
+
+            <div
+              class="inline-flex p-1 rounded-2xl bg-cardBg border border-goldRich/35 self-start"
+            >
+              <button
+                type="button"
+                id="fantModeLight"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-emeraldRich/20 text-emeraldRich border border-emeraldRich/45"
+              >
+                При детях (Лайт)
+              </button>
+              <button
+                type="button"
+                id="fantModeAdult"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-ivory/75 hover:text-ivory border border-transparent"
+              >
+                Только взрослые (без пошлости)
+              </button>
+            </div>
+          </div>
+
+          <div class="max-w-2xl mx-auto">
+            <div
+              id="fantCard"
+              class="aristocrat-card rounded-3xl p-6 sm:p-10 text-center min-h-[220px] flex flex-col items-center justify-center"
+            >
+              <div
+                id="fantBadge"
+                class="font-mono text-[11px] uppercase tracking-widest px-3 py-1 rounded-full bg-emeraldRich/15 text-emeraldRich border border-emeraldRich/35 mb-4"
+              >
+                При детях (Лайт)
+              </div>
+              <p
+                id="fantText"
+                class="text-xl sm:text-2xl font-semibold text-ivory leading-snug"
+              >
+                Нажмите «Крутить фант», чтобы выбрать задание!
+              </p>
+            </div>
+
+            <div class="mt-5 flex justify-center">
+              <button
+                type="button"
+                id="spinFantBtn"
+                class="px-8 py-4 rounded-2xl bg-gradient-to-r from-fieryRed via-fieryOrange to-fieryRed text-white font-bold text-base sm:text-lg shadow-[0_0_25px_rgba(220,38,38,0.4)] hover:shadow-[0_0_36px_rgba(245,196,81,0.5)] transition active:scale-95"
+              >
+                🎰 Крутить фант
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+           ВКЛАДКА 5: ТАБЛО ВЕДУЩЕГО + ВХОД АДМИНИСТРАТОРА
+           ===================================================== -->
+        <section id="tab-scoreboard" class="tab-panel hidden space-y-5">
+          <div
+            class="flex flex-col md:flex-row md:items-end justify-between gap-4"
+          >
+            <div>
+              <h2
+                class="text-2xl sm:text-3xl font-bold text-ivory flex items-center gap-2"
+              >
+                <span class="text-goldWarm">🏆</span> Табло ведущего
+              </h2>
+              <p class="text-sm text-sageGold mt-1">
+                Локальный счётчик баллов на одном устройстве (сохраняется в
+                браузере).
+              </p>
+            </div>
+
+            <form
+              id="loginForm"
+              class="flex items-center gap-2 w-full md:w-auto"
+            >
+              <input
+                id="loginNameInput"
+                type="text"
+                maxlength="24"
+                placeholder="Ваше имя (например, Богдан)"
+                class="flex-1 md:w-56 px-3.5 py-2.5 rounded-xl bg-cardBg border border-goldRich/35 text-sm text-ivory placeholder:text-sageGold/50 focus:outline-none focus:border-goldWarm"
+              />
+              <button
+                type="submit"
+                class="px-4 py-2.5 rounded-xl bg-goldWarm/20 border border-goldWarm/55 text-goldWarm font-semibold text-sm hover:bg-goldWarm/30 transition active:scale-95 whitespace-nowrap"
+              >
+                Войти
+              </button>
+            </form>
+          </div>
+
+          <div
+            id="roleBanner"
+            class="aristocrat-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <!-- Обновляется из JS -->
+          </div>
+
+          <!-- Админ-панель (видна только Богдану) -->
+          <div
+            id="adminControls"
+            class="hidden aristocrat-card rounded-2xl p-4 space-y-3 border-goldWarm/55"
+          >
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <form id="addPlayerForm" class="flex flex-1 gap-2">
+                <input
+                  id="newPlayerInput"
+                  type="text"
+                  maxlength="22"
+                  placeholder="Имя участника..."
+                  class="flex-1 px-3.5 py-2.5 rounded-xl bg-obsidian border border-goldRich/35 text-sm text-ivory placeholder:text-sageGold/50 focus:outline-none focus:border-goldWarm"
+                />
+                <button
+                  type="submit"
+                  class="px-4 py-2.5 rounded-xl bg-goldWarm text-obsidian font-bold text-sm hover:bg-yellow-300 transition active:scale-95 whitespace-nowrap"
+                >
+                  + Добавить
+                </button>
+              </form>
+
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  id="undoScoreBtn"
+                  class="px-3.5 py-2.5 rounded-xl bg-spruceDark border border-goldRich/35 text-ivory text-sm font-medium hover:border-goldWarm transition disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  ↩ Отменить
+                </button>
+                <button
+                  type="button"
+                  id="copyLeaderboardBtn"
+                  class="px-3.5 py-2.5 rounded-xl bg-goldWarm/15 border border-goldWarm/45 text-goldWarm text-sm font-medium hover:bg-goldWarm/25 transition"
+                >
+                  📋 Скопировать итоги для MAX
+                </button>
+                <button
+                  type="button"
+                  id="resetScoresBtn"
+                  class="px-3.5 py-2.5 rounded-xl bg-fieryRed/20 border border-fieryRed/50 text-red-300 text-sm font-medium hover:bg-fieryRed/30 transition"
+                >
+                  Сбросить счёт
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="playersList" class="space-y-2.5">
+            <!-- Рендерится из JS -->
+          </div>
+        </section>
+
+        <!-- =====================================================
+           ВКЛАДКА 6: ПЛАН И ДЕТИ
+           ===================================================== -->
+        <section id="tab-plan" class="tab-panel hidden space-y-6">
+          <div>
+            <h2
+              class="text-2xl sm:text-3xl font-bold text-ivory flex items-center gap-2"
+            >
+              <span class="text-goldWarm">🗓</span> План вечера и дети
+            </h2>
+            <p class="text-sm text-sageGold mt-1">
+              Тайминг новогодней ночи и параллельная программа для детской
+              тусовки.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="aristocrat-card rounded-3xl p-5 sm:p-6 space-y-4">
+              <h3
+                class="font-mono text-sm uppercase tracking-wider text-goldWarm"
+              >
+                Тайминг ночи
+              </h3>
+              <ol
+                class="space-y-4 relative border-l border-goldRich/35 ml-2 pl-5"
+              >
+                <li class="relative">
+                  <span
+                    class="absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full bg-goldWarm ring-4 ring-obsidian"
+                  ></span>
+                  <div class="font-mono text-xs text-goldWarm">
+                    21:00 – 22:00
+                  </div>
+                  <div class="font-semibold text-ivory">
+                    Сбор и коктейль-баттл
+                  </div>
+                  <p class="text-sm text-sageGold">
+                    Знакомимся, разливаем фирменные напитки (алкогольные и б/а)
+                    и дегустируем.
+                  </p>
+                </li>
+                <li class="relative">
+                  <span
+                    class="absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full bg-emeraldRich ring-4 ring-obsidian"
+                  ></span>
+                  <div class="font-mono text-xs text-goldWarm">
+                    22:00 – 23:00
+                  </div>
+                  <div class="font-semibold text-ivory">
+                    Смехлыст-онлайн и первые игры
+                  </div>
+                  <p class="text-sm text-sageGold">
+                    Разогрев с телефонами, смешные ответы и первые баллы в
+                    табло.
+                  </p>
+                </li>
+                <li class="relative">
+                  <span
+                    class="absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full bg-fieryOrange ring-4 ring-obsidian"
+                  ></span>
+                  <div class="font-mono text-xs text-goldWarm">
+                    23:00 – 00:00
+                  </div>
+                  <div class="font-semibold text-ivory">
+                    Проводы года и куранты по МСК
+                  </div>
+                  <p class="text-sm text-sageGold">
+                    Вспоминаем лучший момент года, поднимаем бокалы и встречаем
+                    2027-й!
+                  </p>
+                </li>
+                <li class="relative">
+                  <span
+                    class="absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full bg-fieryRed ring-4 ring-obsidian"
+                  ></span>
+                  <div class="font-mono text-xs text-goldWarm">
+                    00:15 – 01:00
+                  </div>
+                  <div class="font-semibold text-ivory">
+                    Бенгальские огни и прогулка
+                  </div>
+                  <p class="text-sm text-sageGold">
+                    Свежий воздух, фото на память и перерыв перед ночной
+                    программой.
+                  </p>
+                </li>
+                <li class="relative">
+                  <span
+                    class="absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full bg-goldWarm ring-4 ring-obsidian"
+                  ></span>
+                  <div class="font-mono text-xs text-goldWarm">01:00+</div>
+                  <div class="font-semibold text-ivory">
+                    Танцы, караоке и фанты
+                  </div>
+                  <p class="text-sm text-sageGold">
+                    Just Dance на ТВ, караоке на YouTube/RuTube и рулетка фантов
+                    для проигравших.
+                  </p>
+                </li>
+              </ol>
+            </div>
+
+            <div class="aristocrat-card rounded-3xl p-5 sm:p-6 space-y-3">
+              <h3
+                class="font-mono text-sm uppercase tracking-wider text-emeraldRich mb-2"
+              >
+                Детская тусовка
+              </h3>
+              <div
+                class="p-3.5 rounded-2xl bg-obsidian/70 border border-goldRich/25"
+              >
+                <div class="font-semibold text-ivory">🗺 Квест по квартире</div>
+                <p class="text-sm text-sageGold mt-1">
+                  5–7 записок с простыми загадками, которые ведут к коробке со
+                  сладкими подарками и хлопушками.
+                </p>
+              </div>
+              <div
+                class="p-3.5 rounded-2xl bg-obsidian/70 border border-goldRich/25"
+              >
+                <div class="font-semibold text-ivory">
+                  🕺 Детский танцевальный баттл
+                </div>
+                <p class="text-sm text-sageGold mt-1">
+                  Включите ролики Just Dance на экране — дети с радостью
+                  повторяют движения и соревнуются.
+                </p>
+              </div>
+              <div
+                class="p-3.5 rounded-2xl bg-obsidian/70 border border-goldRich/25"
+              >
+                <div class="font-semibold text-ivory">
+                  🍿 Кинотеатр из подушек
+                </div>
+                <p class="text-sm text-sageGold mt-1">
+                  Пледы, гирлянда, попкорн и новогодний мультфильм, пока
+                  взрослые отдыхают за столом.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Футер с кнопкой встроенных тестов -->
+        <footer
+          class="mt-12 pt-5 border-t border-goldRich/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-sageGold/75"
+        >
+          <div class="font-mono">Новый год 2027 • Party Hub</div>
+          <button
+            id="openTestsBtn"
+            type="button"
+            class="font-mono text-xs px-3.5 py-2 rounded-xl bg-cardBg border border-goldRich/35 text-goldWarm hover:border-goldWarm transition active:scale-95"
+          >
+            🧪 Тесты системы
+          </button>
+        </footer>
+      </main>
+
+      <!-- Мобильная нижняя липкая панель навигации -->
+      <nav
+        class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-obsidian/95 backdrop-blur-xl border-t border-goldRich/30 safe-bottom px-1.5 pt-1.5"
+      >
+        <div class="grid grid-cols-6 gap-1" id="mobileNav">
+          <button
+            type="button"
+            data-tab="games"
+            data-spark="#10b981"
+            data-active="true"
+            class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl border border-transparent text-ivory/75 transition"
+          >
+            <span class="text-lg leading-none">🎮</span>
+            <span class="text-[10px] font-medium mt-1">Игры</span>
+          </button>
+          <button
+            type="button"
+            data-tab="dances"
+            data-spark="#f97316"
+            data-active="false"
+            class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl border border-transparent text-ivory/75 transition"
+          >
+            <span class="text-lg leading-none">💃</span>
+            <span class="text-[10px] font-medium mt-1">Танцы</span>
+          </button>
+          <button
+            type="button"
+            data-tab="karaoke"
+            data-spark="#f5c451"
+            data-active="false"
+            class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl border border-transparent text-ivory/75 transition"
+          >
+            <span class="text-lg leading-none">🎤</span>
+            <span class="text-[10px] font-medium mt-1">Караоке</span>
+          </button>
+          <button
+            type="button"
+            data-tab="fants"
+            data-spark="#dc2626"
+            data-active="false"
+            class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl border border-transparent text-ivory/75 transition"
+          >
+            <span class="text-lg leading-none">🎲</span>
+            <span class="text-[10px] font-medium mt-1">Фанты</span>
+          </button>
+          <button
+            type="button"
+            data-tab="scoreboard"
+            data-spark="#d4af37"
+            data-active="false"
+            class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl border border-transparent text-ivory/75 transition"
+          >
+            <span class="text-lg leading-none">🏆</span>
+            <span class="text-[10px] font-medium mt-1">Табло</span>
+          </button>
+          <button
+            type="button"
+            data-tab="plan"
+            data-spark="#a7c4b5"
+            data-active="false"
+            class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl border border-transparent text-ivory/75 transition"
+          >
+            <span class="text-lg leading-none">🗓</span>
+            <span class="text-[10px] font-medium mt-1">План</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <script>
+      /* =====================================================================
+       1. БЕЗОПАСНОЕ ХРАНИЛИЩЕ (localStorage: party2027_v2)
+       ===================================================================== */
+      const STORAGE_KEY = "party2027_v2";
+      const DEFAULT_STATE = {
+        userName: "",
+        playedGames: {},
+        players: [
+          { id: "p1", name: "Богдан", score: 0 },
+          { id: "p2", name: "Участник 2", score: 0 },
+          { id: "p3", name: "Участник 3", score: 0 },
+          { id: "p4", name: "Участник 4", score: 0 },
+        ],
+        scoreHistory: [],
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const parsed = JSON.parse(raw);
+          return {
+            userName:
+              typeof parsed.userName === "string" ? parsed.userName : "",
+            playedGames:
+              parsed.playedGames && typeof parsed.playedGames === "object"
+                ? parsed.playedGames
+                : {},
+            players: Array.isArray(parsed.players)
+              ? parsed.players
+              : JSON.parse(JSON.stringify(DEFAULT_STATE.players)),
+            scoreHistory: Array.isArray(parsed.scoreHistory)
+              ? parsed.scoreHistory.slice(-30)
+              : [],
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          /* приватный режим Safari */
+        }
+      }
+
+      const state = loadState();
+      const isAdminName = (name) =>
+        String(name || "")
+          .trim()
+          .toLowerCase() === "богдан";
+      const isAdmin = () => isAdminName(state.userName);
+
+      /* =====================================================================
+       2. ДАННЫЕ КОНТЕНТА (Игры, Танцы, Караоке, Фанты)
+       ===================================================================== */
+      const GAMES = [
+        {
+          id: "smehlist",
+          title: "Смехлыст-онлайн",
+          url: "https://smehlistrus.ru/",
+          badges: ["Бесплатно", "Без регистрации", "На русском", "3–13 чел."],
+          desc: "Битва смешных ответов: игроки придумывают остроумные фразы со своих телефонов, а затем все анонимно голосуют за лучший вариант.",
+        },
+        {
+          id: "shlakoblokun",
+          title: "Шлакоблокунь",
+          url: "https://smehlistrus.ru/shlakoblokun/",
+          badges: ["Бесплатно", "Без регистрации", "На русском"],
+          desc: "Загадки по картинкам на том же сайте, что и Смехлыст. Идеально для весёлого перерыва между раундами.",
+        },
+        {
+          id: "gartic",
+          title: "Gartic Phone",
+          url: "https://garticphone.com/ru",
+          badges: [
+            "Бесплатно",
+            "Без регистрации",
+            "На русском",
+            "Взрослые + дети",
+          ],
+          desc: "«Испорченный телефон» с рисованием: один пишет фразу, следующий рисует, третий угадывает — гарантированный смех до слёз.",
+        },
+        {
+          id: "codenames",
+          title: "Codenames Online",
+          url: "https://codenames.game/",
+          badges: ["Бесплатно", "Без регистрации", "Команды 4×4"],
+          desc: "Командная игра на ассоциации: капитаны дают подсказку из одного слова и цифры, чтобы открыть все свои слова раньше соперников.",
+        },
+        {
+          id: "gamingcouch",
+          title: "Gaming Couch",
+          url: "https://gamingcouch.com/ru",
+          badges: ["Бесплатно", "Без регистрации", "ТВ + телефоны"],
+          desc: "Сборник динамичных мини-игр для вечеринки: один открывает сайт на телевизоре, остальные подключаются с телефонов.",
+        },
+        {
+          id: "bombparty",
+          title: "BombParty (Тик-Так-Бум)",
+          url: "https://jklm.fun/",
+          badges: ["Бесплатно", "Без регистрации", "Динамика"],
+          desc: "Браузерный аналог «Тик-Так-Бум»: нужно успеть вписать слово с выпавшим сочетанием букв, пока бомба не взорвалась.",
+        },
+        {
+          id: "fishbowl",
+          title: "Fishbowl",
+          url: "https://fishbowl-game.com/",
+          badges: ["Бесплатно", "Без регистрации", "3 раунда"],
+          desc: "Три раунда с одними и теми же словами: объясняем словами (Alias), показываем жестами (Крокодил) и угадываем по одному слову.",
+        },
+        {
+          id: "imposter",
+          title: "Imposter Game",
+          url: "https://impostergame.net/ru/party-games",
+          badges: ["Бесплатно", "Без регистрации", "Без пошлости"],
+          desc: "Готовые режимы «Я никогда не» и «Крокодил» прямо в браузере — отличный повод посмеяться над жизненными историями.",
+        },
+      ];
+
+      const DANCES = [
+        {
+          title: "Just Dance Now",
+          url: "https://justdancenow.com/",
+          badges: ["ТВ + смартфон", "Бесплатно на старт"],
+          desc: "Телефон в правой руке работает как контроллер, считывает движения и начисляет очки прямо на экране телевизора.",
+        },
+        {
+          title: "YouTube: Just Dance 4 Players",
+          url: "https://www.youtube.com/results?search_query=Just+Dance+4+players+party",
+          badges: ["Бесплатно", "На ТВ", "4 игрока сразу"],
+          desc: "Готовый поиск танцевальных роликов для компании — повторяйте движения за фигурками на экране.",
+        },
+        {
+          title: "YouTube: Random Dance Challenge",
+          url: "https://www.youtube.com/results?search_query=random+dance+challenge+party",
+          badges: ["Бесплатно", "Баттл", "Любой возраст"],
+          desc: "Звучит короткий отрывок хита: за несколько секунд нужно узнать трек и показать движение в центре комнаты.",
+        },
+      ];
+
+      const KARAOKE = [
+        { title: "Хиты 2000-х", emoji: "📀", query: "караоке хиты 2000-х" },
+        {
+          title: "Новогодняя классика",
+          emoji: "🎄",
+          query: "новогодние песни караоке",
+        },
+        {
+          title: "Рок-баллады",
+          emoji: "🎸",
+          query: "русские рок баллады караоке",
+        },
+        {
+          title: "Детское караоке",
+          emoji: "🧸",
+          query: "детские песни караоке",
+        },
+        { title: "Поп-хиты", emoji: "✨", query: "русские поп хиты караоке" },
+      ];
+
+      const FANTS = {
+        light: [
+          "Произнесите новогодний тост в стиле диктора прогноза погоды.",
+          "Изобразите без слов, как вы открываете самую тугую банку с огурцами.",
+          "Спойте «В лесу родилась ёлочка», заменив все гласные на букву «У».",
+          "Поздравьте всех с Новым 2027 годом от имени важного кота.",
+          "Сделайте три максимально серьёзные модные позы подряд под аплодисменты.",
+          "Расскажите самую короткую и смешную историю года всего из 5 слов.",
+          "Покажите пантомиму «будильник 1 января утром» — пусть остальные угадают.",
+          "Поговорите до следующего раунда, заканчивая каждую фразу словом «мандаринка».",
+          "Станцуйте 15 секунд танец робота под напевание гостей.",
+          "Назовите 5 зимних фильмов за 10 секунд.",
+          "Сделайте комплимент каждому взрослому за столом одним словом.",
+          "Проведите мини-экскурсию по праздничному столу как гид в музее.",
+        ],
+        adult: [
+          "Прочитайте вслух самое доброе, но загадочное новогоднее пожелание для соседа справа.",
+          "Угадайте по 3 словам описание одного из фильмов 2000-х, который загадают остальные.",
+          "Расскажите о самой нелепой покупке, которую вы сделали в 2026 году.",
+          "Выступите с 20-секундной мотивационной речью о том, почему завтра нужно выспаться.",
+          "Сделайте селфи-репортаж со всеми в комнате и придумайте ему смешной заголовок.",
+          "Покажите вашу типичную реакцию, когда приходит рабочее сообщение в пятницу в 18:59.",
+          "Назовите 3 вещи, которые вы торжественно обещаете НЕ делать в 2027 году.",
+          "Угостите соседа так, будто вы официант в ресторане с тремя звёздами Мишлен.",
+          "Опишите свой идеальный выходной так пафосно, будто это трейлер блокбастера.",
+          "Вспомните первую песню, под которую танцевали на школьной дискотеке, и напойте строчку.",
+          "На одну минуту скопируйте манеру речи человека напротив (по-доброму!).",
+          "Придумайте новый девиз для вашей компании на 2027 год.",
+        ],
+      };
+
+      /* =====================================================================
+       3. WEB AUDIO API: РЕАЛЬНАЯ МЕЛОДИЯ JINGLE BELLS (iOS Safari friendly)
+       ===================================================================== */
+      let audioCtx = null;
+      let musicPlaying = false;
+      let musicTimer = null;
+      let noteIndex = 0;
+
+      // Частоты нот (Hz)
+      const NOTES = {
+        C4: 261.63,
+        D4: 293.66,
+        E4: 329.63,
+        F4: 349.23,
+        G4: 392.0,
+        A4: 440.0,
+        B4: 493.88,
+        C5: 523.25,
+        D5: 587.33,
+        E5: 659.25,
+        F5: 698.46,
+        G5: 783.99,
+        R: 0,
+      };
+
+      // Мелодия припева Jingle Bells: [нота, длительность в долях]
+      const JINGLE_BELLS = [
+        ["E5", 1],
+        ["E5", 1],
+        ["E5", 2],
+        ["E5", 1],
+        ["E5", 1],
+        ["E5", 2],
+        ["E5", 1],
+        ["G5", 1],
+        ["C5", 1.5],
+        ["D5", 0.5],
+        ["E5", 4],
+        ["F5", 1],
+        ["F5", 1],
+        ["F5", 1.5],
+        ["F5", 0.5],
+        ["F5", 1],
+        ["E5", 1],
+        ["E5", 1],
+        ["E5", 0.5],
+        ["E5", 0.5],
+        ["E5", 1],
+        ["D5", 1],
+        ["D5", 1],
+        ["E5", 1],
+        ["D5", 2],
+        ["G5", 2],
+        ["E5", 1],
+        ["E5", 1],
+        ["E5", 2],
+        ["E5", 1],
+        ["E5", 1],
+        ["E5", 2],
+        ["E5", 1],
+        ["G5", 1],
+        ["C5", 1.5],
+        ["D5", 0.5],
+        ["E5", 4],
+        ["F5", 1],
+        ["F5", 1],
+        ["F5", 1.5],
+        ["F5", 0.5],
+        ["F5", 1],
+        ["E5", 1],
+        ["E5", 1],
+        ["E5", 0.5],
+        ["E5", 0.5],
+        ["G5", 1],
+        ["G5", 1],
+        ["F5", 1],
+        ["D5", 1],
+        ["C5", 4],
+        ["R", 1],
+      ];
+
+      function ensureAudioContext() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playBellNote(freq, durationSec) {
+        if (!freq || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        // Тёплый тембр музыкальной шкатулки / колокольчика
+        osc1.type = "triangle";
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(
+          0.001,
+          now + Math.max(0.18, durationSec * 0.95),
+        );
+
+        const overtoneGain = audioCtx.createGain();
+        overtoneGain.gain.setValueAtTime(0.28, now);
+
+        osc1.connect(gain);
+        osc2.connect(overtoneGain);
+        overtoneGain.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + durationSec + 0.05);
+        osc2.stop(now + durationSec + 0.05);
+      }
+
+      function scheduleNextJingleNote() {
+        if (!musicPlaying) return;
+        const [noteName, beats] = JINGLE_BELLS[noteIndex];
+        const beatMs = 230; // бодрый праздничный темп
+        const durationMs = beats * beatMs;
+        playBellNote(NOTES[noteName], durationMs / 1000);
+        noteIndex = (noteIndex + 1) % JINGLE_BELLS.length;
+        musicTimer = setTimeout(scheduleNextJingleNote, durationMs);
+      }
+
+      function toggleMusic() {
+        const ctx = ensureAudioContext();
+        if (!ctx) {
+          showToast("Web Audio не поддерживается браузером");
+          return;
+        }
+        musicPlaying = !musicPlaying;
+        const icon = document.getElementById("musicBtnIcon");
+        const text = document.getElementById("musicBtnText");
+        if (musicPlaying) {
+          noteIndex = 0;
+          icon.textContent = "🔇";
+          text.textContent = "Выключить музыку";
+          scheduleNextJingleNote();
+        } else {
+          clearTimeout(musicTimer);
+          icon.textContent = "🎵";
+          text.textContent = "Включить Jingle Bells";
+        }
+      }
+
+      document
+        .getElementById("musicToggleBtn")
+        .addEventListener("click", toggleMusic);
+
+      /* =====================================================================
+       4. ТОСТ, КОПИРОВАНИЕ (iOS fallback) И КАСТОМНОЕ ПОДТВЕРЖДЕНИЕ
+       ===================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("opacity-0", "translate-y-[-8px]");
+        el.classList.add("opacity-100", "translate-y-0");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add("opacity-0", "translate-y-[-8px]");
+          el.classList.remove("opacity-100", "translate-y-0");
+        }, 2200);
+      }
+
+      function copyText(text, successMsg = "Ссылка скопирована!") {
+        const fallback = () => {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, 99999);
+          try {
+            document.execCommand("copy");
+            showToast(successMsg);
+          } catch (e) {
+            showToast("Не удалось скопировать");
+          }
+          document.body.removeChild(ta);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => showToast(successMsg))
+            .catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      let confirmCallback = null;
+      function openConfirm(title, text, onOk) {
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmText").textContent = text;
+        confirmCallback = onOk;
+        const modal = document.getElementById("confirmModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+      function closeConfirm() {
+        const modal = document.getElementById("confirmModal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        confirmCallback = null;
+      }
+      document
+        .getElementById("confirmCancelBtn")
+        .addEventListener("click", closeConfirm);
+      document.getElementById("confirmOkBtn").addEventListener("click", () => {
+        if (confirmCallback) confirmCallback();
+        closeConfirm();
+      });
+
+      /* =====================================================================
+       5. ИСКРЫ ПРИ НАЖАТИИ НА МЕНЮ И ПАДАЮЩИЙ СНЕГ
+       ===================================================================== */
+      const sparkCanvas = document.getElementById("sparkCanvas");
+      const sCtx = sparkCanvas.getContext("2d");
+      let sparks = [];
+
+      function resizeSparkCanvas() {
+        sparkCanvas.width = window.innerWidth;
+        sparkCanvas.height = window.innerHeight;
+      }
+      resizeSparkCanvas();
+      window.addEventListener("resize", resizeSparkCanvas);
+
+      function spawnSparks(x, y, color) {
+        const count = 18;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const speed = 1.8 + Math.random() * 4;
+          sparks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1,
+            alpha: 1,
+            size: 1.6 + Math.random() * 2.4,
+            color: i % 3 === 0 ? "#f5c451" : color,
+          });
+        }
+        if (sparks.length > 100) sparks = sparks.slice(-100);
+      }
+
+      function animateSparks() {
+        sCtx.clearRect(0, 0, sparkCanvas.width, sparkCanvas.height);
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const p = sparks[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.1;
+          p.alpha -= 0.03;
+          if (p.alpha <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          sCtx.globalAlpha = p.alpha;
+          sCtx.fillStyle = p.color;
+          sCtx.beginPath();
+          sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          sCtx.fill();
+        }
+        sCtx.globalAlpha = 1;
+        requestAnimationFrame(animateSparks);
+      }
+      animateSparks();
+
+      /* Лёгкий падающий снег в Hero */
+      const snowCanvas = document.getElementById("snowCanvas");
+      const snCtx = snowCanvas.getContext("2d");
+      let flakes = [];
+
+      function resizeSnow() {
+        snowCanvas.width = snowCanvas.parentElement.clientWidth;
+        snowCanvas.height = snowCanvas.parentElement.clientHeight;
+        const count = Math.min(44, Math.floor(snowCanvas.width / 18));
+        flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: 1.2 + Math.random() * 2.4,
+          speed: 0.45 + Math.random() * 0.95,
+          alpha: 0.25 + Math.random() * 0.55,
+          gold: Math.random() > 0.72,
+        }));
+      }
+      resizeSnow();
+      window.addEventListener("resize", resizeSnow);
+
+      function animateSnow() {
+        snCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        for (const f of flakes) {
+          f.y += f.speed;
+          f.x += Math.sin(f.y * 0.015) * 0.35;
+          if (f.y > snowCanvas.height + 8) {
+            f.y = -6;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          snCtx.globalAlpha = f.alpha;
+          snCtx.fillStyle = f.gold ? "#f5c451" : "#f8f5ec";
+          snCtx.beginPath();
+          snCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snCtx.fill();
+        }
+        snCtx.globalAlpha = 1;
+        requestAnimationFrame(animateSnow);
+      }
+      animateSnow();
+
+      /* =====================================================================
+       6. ТАЙМЕР ДО НОВОГО 2027 ГОДА ПО МОСКОВСКОМУ ВРЕМЕНИ (UTC+3)
+       ===================================================================== */
+      const TARGET_MSK = new Date("2027-01-01T00:00:00+03:00").getTime();
+      function pad(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function getMoscowCountdown(nowMs = Date.now()) {
+        const diff = TARGET_MSK - nowMs;
+        if (diff <= 0)
+          return { finished: true, days: 0, hours: 0, mins: 0, secs: 0 };
+        return {
+          finished: false,
+          days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+          hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+          mins: Math.floor((diff / (1000 * 60)) % 60),
+          secs: Math.floor((diff / 1000) % 60),
+        };
+      }
+
+      function updateCountdown() {
+        const c = getMoscowCountdown();
+        if (c.finished) {
+          document.getElementById("countdownLabel").textContent =
+            "🎉 С НОВЫМ 2027 ГОДОМ ПО МОСКВЕ! 🎉";
+          document.getElementById("cdDays").textContent = "20";
+          document.getElementById("cdHours").textContent = "27";
+          document.getElementById("cdMins").textContent = "00";
+          document.getElementById("cdSecs").textContent = "00";
+          return;
+        }
+        document.getElementById("cdDays").textContent = pad(c.days);
+        document.getElementById("cdHours").textContent = pad(c.hours);
+        document.getElementById("cdMins").textContent = pad(c.mins);
+        document.getElementById("cdSecs").textContent = pad(c.secs);
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      document
+        .getElementById("enterPartyBtn")
+        .addEventListener("click", (e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          spawnSparks(r.left + r.width / 2, r.top + r.height / 2, "#f5c451");
+          document.getElementById("hub").scrollIntoView({ behavior: "smooth" });
+        });
+
+      /* =====================================================================
+       7. ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК + ИСКРЫ
+       ===================================================================== */
+      function switchTab(tabId) {
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("hidden", panel.id !== `tab-${tabId}`);
+        });
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.setAttribute(
+            "data-active",
+            btn.dataset.tab === tabId ? "true" : "false",
+          );
+        });
+      }
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const rect = btn.getBoundingClientRect();
+          spawnSparks(
+            rect.left + rect.width / 2,
+            rect.top + rect.height / 2,
+            btn.dataset.spark || "#f5c451",
+          );
+          switchTab(btn.dataset.tab);
+        });
+      });
+
+      /* =====================================================================
+       8. РЕНДЕР ИГР, ТАНЦЕВ И КАРАОКЕ (ТОЛЬКО НАТИВНЫЕ <a> ССЫЛКИ)
+       ===================================================================== */
+      function renderGames() {
+        const grid = document.getElementById("gamesGrid");
+        const playedCount = GAMES.filter((g) => state.playedGames[g.id]).length;
+        document.getElementById("gamesProgress").textContent =
+          `Сыграно: ${playedCount} / ${GAMES.length}`;
+
+        grid.innerHTML = GAMES.map((g) => {
+          const played = !!state.playedGames[g.id];
+          return `
+          <article class="aristocrat-card rounded-2xl p-5 flex flex-col justify-between gap-4 ${played ? "opacity-80" : ""}">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-lg font-bold text-ivory leading-tight">${g.title}</h3>
+                <label class="flex items-center gap-1.5 cursor-pointer select-none shrink-0 font-mono text-[11px] text-sageGold">
+                  <input type="checkbox" data-game-id="${g.id}" ${played ? "checked" : ""}
+                         class="w-4 h-4 accent-amber-400 rounded cursor-pointer" />
+                  <span>Уже сыграли</span>
+                </label>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${g.badges.map((b) => `<span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-spruceDeep/50 border border-goldRich/30 text-goldWarm">${b}</span>`).join("")}
+              </div>
+              <p class="text-sm text-sageGold leading-relaxed">${g.desc}</p>
+            </div>
+            <div class="flex gap-2 pt-1">
+              <a href="${g.url}" target="_blank" rel="noopener noreferrer" data-ext-link="game"
+                 class="flex-1 text-center px-4 py-3 rounded-xl bg-gradient-to-r from-goldRich to-goldWarm text-obsidian font-bold text-sm hover:brightness-110 transition active:scale-95">
+                Перейти ↗
+              </a>
+              <button type="button" data-copy="${g.url}"
+                      class="px-4 py-3 rounded-xl bg-obsidian/80 border border-goldRich/35 text-goldWarm text-sm hover:border-goldWarm transition active:scale-95"
+                      title="Копировать ссылку">
+                📋
+              </button>
+            </div>
+          </article>
+        `;
+        }).join("");
+
+        grid.querySelectorAll("input[data-game-id]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            state.playedGames[cb.dataset.gameId] = cb.checked;
+            saveState();
+            renderGames();
+          });
+        });
+        grid.querySelectorAll("button[data-copy]").forEach((btn) => {
+          btn.addEventListener("click", () =>
+            copyText(btn.dataset.copy, "Ссылка на игру скопирована!"),
+          );
+        });
+      }
+
+      function renderDances() {
+        const grid = document.getElementById("dancesGrid");
+        grid.innerHTML = DANCES.map(
+          (d) => `
+        <article class="aristocrat-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <h3 class="text-lg font-bold text-ivory">${d.title}</h3>
+            <div class="flex flex-wrap gap-1.5">
+              ${d.badges.map((b) => `<span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-fieryOrange/15 border border-fieryOrange/40 text-orange-300">${b}</span>`).join("")}
+            </div>
+            <p class="text-sm text-sageGold leading-relaxed">${d.desc}</p>
+          </div>
+          <div class="flex gap-2">
+            <a href="${d.url}" target="_blank" rel="noopener noreferrer" data-ext-link="dance"
+               class="flex-1 text-center px-4 py-3 rounded-xl bg-gradient-to-r from-fieryRed to-fieryOrange text-white font-bold text-sm hover:brightness-110 transition active:scale-95">
+              Открыть на ТВ ↗
+            </a>
+            <button type="button" data-copy="${d.url}"
+                    class="px-4 py-3 rounded-xl bg-obsidian/80 border border-goldRich/35 text-goldWarm text-sm hover:border-goldWarm transition active:scale-95">
+              📋
+            </button>
+          </div>
+        </article>
+      `,
+        ).join("");
+
+        grid.querySelectorAll("button[data-copy]").forEach((btn) => {
+          btn.addEventListener("click", () =>
+            copyText(btn.dataset.copy, "Ссылка скопирована!"),
+          );
+        });
+      }
+
+      function renderKaraoke() {
+        const grid = document.getElementById("karaokeGrid");
+        grid.innerHTML = KARAOKE.map((k) => {
+          const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(k.query)}`;
+          const rtUrl = `https://rutube.ru/search/?query=${encodeURIComponent(k.query)}`;
+          return `
+          <div class="aristocrat-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-goldWarm/15 border border-goldWarm/40 flex items-center justify-center text-2xl">${k.emoji}</div>
+              <div>
+                <h3 class="font-bold text-ivory text-lg">${k.title}</h3>
+                <div class="font-mono text-[11px] text-sageGold">Караоке-подборка</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" data-ext-link="karaoke-yt"
+                 class="text-center px-3 py-3 rounded-xl bg-fieryRed hover:bg-red-500 text-white font-bold text-sm transition active:scale-95">
+                ▶ YouTube
+              </a>
+              <a href="${rtUrl}" target="_blank" rel="noopener noreferrer" data-ext-link="karaoke-rt"
+                 class="text-center px-3 py-3 rounded-xl bg-emeraldRich/90 hover:bg-emerald-400 text-obsidian font-bold text-sm transition active:scale-95">
+                ▶ RuTube
+              </a>
+            </div>
+          </div>
+        `;
+        }).join("");
+      }
+
+      /* =====================================================================
+       9. РУЛЕТКА ФАНТОВ (без мгновенных повторов)
+       ===================================================================== */
+      let fantMode = "light";
+      let lastFantIndex = -1;
+      let spinning = false;
+
+      const btnLight = document.getElementById("fantModeLight");
+      const btnAdult = document.getElementById("fantModeAdult");
+      const fantBadge = document.getElementById("fantBadge");
+      const fantText = document.getElementById("fantText");
+      const fantCard = document.getElementById("fantCard");
+
+      function pickNextFantIndex(list, prevIdx) {
+        if (list.length <= 1) return 0;
+        let idx;
+        do {
+          idx = Math.floor(Math.random() * list.length);
+        } while (idx === prevIdx);
+        return idx;
+      }
+
+      function setFantMode(mode) {
+        fantMode = mode;
+        lastFantIndex = -1;
+        const isLight = mode === "light";
+        btnLight.className = isLight
+          ? "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-emeraldRich/20 text-emeraldRich border border-emeraldRich/45"
+          : "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-ivory/75 hover:text-ivory border border-transparent";
+        btnAdult.className = !isLight
+          ? "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-fieryOrange/20 text-fieryOrange border border-fieryOrange/50"
+          : "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-ivory/75 hover:text-ivory border border-transparent";
+        fantBadge.textContent = isLight
+          ? "При детях (Лайт)"
+          : "Только взрослые (без пошлости)";
+        fantBadge.className = isLight
+          ? "font-mono text-[11px] uppercase tracking-widest px-3 py-1 rounded-full bg-emeraldRich/15 text-emeraldRich border border-emeraldRich/35 mb-4"
+          : "font-mono text-[11px] uppercase tracking-widest px-3 py-1 rounded-full bg-fieryOrange/15 text-fieryOrange border border-fieryOrange/40 mb-4";
+        fantText.textContent = "Нажмите «Крутить фант», чтобы выбрать задание!";
+      }
+
+      btnLight.addEventListener("click", () => setFantMode("light"));
+      btnAdult.addEventListener("click", () => setFantMode("adult"));
+
+      document.getElementById("spinFantBtn").addEventListener("click", (e) => {
+        if (spinning) return;
+        spinning = true;
+        const list = FANTS[fantMode];
+        const r = e.currentTarget.getBoundingClientRect();
+        spawnSparks(r.left + r.width / 2, r.top + r.height / 2, "#f97316");
+        fantCard.classList.add("slot-spinning");
+
+        let cycles = 0;
+        const total = 10;
+        const interval = setInterval(() => {
+          fantText.textContent = list[Math.floor(Math.random() * list.length)];
+          cycles++;
+          if (cycles >= total) {
+            clearInterval(interval);
+            lastFantIndex = pickNextFantIndex(list, lastFantIndex);
+            fantText.textContent = list[lastFantIndex];
+            fantCard.classList.remove("slot-spinning");
+            spinning = false;
+          }
+        }, 75);
+      });
+
+      /* =====================================================================
+       10. ТАБЛО ВЕДУЩЕГО + ВХОД АДМИНИСТРАТОРА («Богдан»)
+       ===================================================================== */
+      function renderUserAndRole() {
+        const admin = isAdmin();
+        const displayName = state.userName.trim() || "Гость";
+        const dBadge = document.getElementById("desktopUserBadge");
+        const mBadge = document.getElementById("mobileUserBadge");
+
+        if (admin) {
+          dBadge.textContent = "👑 Администратор: Богдан";
+          dBadge.className =
+            "font-mono text-xs px-3 py-1.5 rounded-full bg-goldWarm/20 border border-goldWarm text-goldWarm font-semibold whitespace-nowrap";
+          mBadge.textContent = "👑 Админ: Богдан";
+          mBadge.className =
+            "font-mono text-[11px] px-2.5 py-1 rounded-full bg-goldWarm/20 border border-goldWarm text-goldWarm font-semibold truncate max-w-[190px]";
+        } else {
+          dBadge.textContent = `Гость: ${displayName}`;
+          dBadge.className =
+            "font-mono text-xs px-3 py-1.5 rounded-full bg-cardBg border border-goldRich/35 text-sageGold whitespace-nowrap";
+          mBadge.textContent = displayName;
+          mBadge.className =
+            "font-mono text-[11px] px-2.5 py-1 rounded-full bg-cardBg border border-goldRich/35 text-sageGold truncate max-w-[190px]";
+        }
+
+        const banner = document.getElementById("roleBanner");
+        const adminControls = document.getElementById("adminControls");
+        if (admin) {
+          banner.innerHTML = `
+          <div class="text-sm text-goldWarm font-semibold flex items-center gap-2">
+            <span>👑</span> <span>Режим администратора: Богдан</span>
+          </div>
+          <div class="font-mono text-xs text-sageGold">Управление табло включено</div>
+        `;
+          adminControls.classList.remove("hidden");
+        } else {
+          banner.innerHTML = `
+          <div class="text-sm text-ivory/85">
+            Вы вошли как <strong class="text-goldWarm">${displayName}</strong>. Табло в режиме просмотра.
+          </div>
+          <div class="font-mono text-xs text-sageGold">Для редактирования введите имя «Богдан»</div>
+        `;
+          adminControls.classList.add("hidden");
+        }
+        document.getElementById("loginNameInput").value = state.userName;
+        renderPlayers();
+      }
+
+      function renderPlayers() {
+        const container = document.getElementById("playersList");
+        const admin = isAdmin();
+        const sorted = [...state.players].sort((a, b) => b.score - a.score);
+        document.getElementById("undoScoreBtn").disabled =
+          state.scoreHistory.length === 0;
+
+        if (sorted.length === 0) {
+          container.innerHTML = `<div class="aristocrat-card rounded-2xl p-6 text-center text-sm text-sageGold">Участников пока нет.</div>`;
+          return;
+        }
+
+        container.innerHTML = sorted
+          .map((p, idx) => {
+            const medal =
+              idx === 0
+                ? "🥇"
+                : idx === 1
+                  ? "🥈"
+                  : idx === 2
+                    ? "🥉"
+                    : `${idx + 1}.`;
+            return `
+          <div class="aristocrat-card rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-mono text-lg w-7 text-center shrink-0">${medal}</span>
+              <span class="font-semibold text-ivory truncate">${p.name}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${
+                admin
+                  ? `
+                <button type="button" data-action="dec" data-id="${p.id}"
+                        class="w-9 h-9 rounded-xl bg-obsidian border border-fieryRed/50 text-red-400 font-bold hover:bg-fieryRed/20 transition active:scale-95">-1</button>
+              `
+                  : ""
+              }
+              <span class="font-mono text-xl sm:text-2xl font-bold text-goldWarm min-w-[2.5rem] text-center">${p.score}</span>
+              ${
+                admin
+                  ? `
+                <button type="button" data-action="inc" data-id="${p.id}"
+                        class="w-9 h-9 rounded-xl bg-emeraldRich/20 border border-emeraldRich/55 text-emeraldRich font-bold hover:bg-emeraldRich/35 transition active:scale-95">+1</button>
+                <button type="button" data-action="del" data-id="${p.id}" title="Удалить участника"
+                        class="w-9 h-9 rounded-xl bg-obsidian border border-goldRich/25 text-sageGold hover:text-red-400 hover:border-fieryRed/50 transition active:scale-95">✕</button>
+              `
+                  : ""
+              }
+            </div>
+          </div>
+        `;
+          })
+          .join("");
+
+        if (admin) {
+          container.querySelectorAll("button[data-action]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const id = btn.dataset.id;
+              const action = btn.dataset.action;
+              const target = state.players.find((pl) => pl.id === id);
+              if (!target) return;
+              if (action === "inc" || action === "dec") {
+                const delta = action === "inc" ? 1 : -1;
+                state.scoreHistory.push({ id, delta });
+                target.score += delta;
+              } else if (action === "del") {
+                state.players = state.players.filter((pl) => pl.id !== id);
+              }
+              saveState();
+              renderPlayers();
+            });
+          });
+        }
+      }
+
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        state.userName = document.getElementById("loginNameInput").value.trim();
+        saveState();
+        renderUserAndRole();
+        showToast(
+          isAdmin()
+            ? "Режим администратора: Богдан"
+            : `Привет, ${state.userName || "Гость"}!`,
+        );
+      });
+
+      document
+        .getElementById("addPlayerForm")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+          const input = document.getElementById("newPlayerInput");
+          const name = input.value.trim();
+          if (!name) return;
+          state.players.push({ id: "p_" + Date.now(), name, score: 0 });
+          input.value = "";
+          saveState();
+          renderPlayers();
+        });
+
+      document.getElementById("undoScoreBtn").addEventListener("click", () => {
+        const last = state.scoreHistory.pop();
+        if (!last) return;
+        const target = state.players.find((pl) => pl.id === last.id);
+        if (target) target.score -= last.delta;
+        saveState();
+        renderPlayers();
+        showToast("Последнее действие отменено");
+      });
+
+      document
+        .getElementById("copyLeaderboardBtn")
+        .addEventListener("click", () => {
+          const sorted = [...state.players].sort((a, b) => b.score - a.score);
+          const lines = sorted.map(
+            (p, i) => `${i + 1}. ${p.name} — ${p.score}`,
+          );
+          copyText(
+            `🏆 Итоги НГ 2027:\n${lines.join("\n")}`,
+            "Итоги скопированы для MAX!",
+          );
+        });
+
+      document
+        .getElementById("resetScoresBtn")
+        .addEventListener("click", () => {
+          openConfirm(
+            "Сбросить весь счёт?",
+            "Баллы всех участников станут равны 0.",
+            () => {
+              state.players.forEach((p) => {
+                p.score = 0;
+              });
+              state.scoreHistory = [];
+              saveState();
+              renderPlayers();
+              showToast("Счёт сброшен");
+            },
+          );
+        });
+
+      /* =====================================================================
+       11. ВСТРОЕННЫЙ РАННЕР АВТОТЕСТОВ («🧪 Тесты системы»)
+       ===================================================================== */
+      function runSelfTests() {
+        const results = [];
+        const addResult = (name, ok, detail) =>
+          results.push({ name, ok, detail });
+
+        // 1. Проверка pointer-events: none на канвасах
+        const sparkPE = getComputedStyle(
+          document.getElementById("sparkCanvas"),
+        ).pointerEvents;
+        const snowPE = getComputedStyle(
+          document.getElementById("snowCanvas"),
+        ).pointerEvents;
+        addResult(
+          "1. Канвасы не блокируют клики",
+          sparkPE === "none" && snowPE === "none",
+          `sparkCanvas: ${sparkPE}, snowCanvas: ${snowPE}`,
+        );
+
+        // 2. Все внешние ссылки — нативные <a> с https:// и target="_blank"
+        const extLinks = Array.from(
+          document.querySelectorAll("a[data-ext-link]"),
+        );
+        const badLinks = extLinks.filter(
+          (a) => !a.href.startsWith("https://") || a.target !== "_blank",
+        );
+        addResult(
+          "2. Нативные внешние ссылки (игры, танцы, караоке)",
+          extLinks.length === 21 && badLinks.length === 0,
+          `Проверено ссылок: ${extLinks.length}, ошибок: ${badLinks.length}`,
+        );
+
+        // 3. Все 5 ссылок RuTube в караоке валидны
+        const rtLinks = Array.from(
+          document.querySelectorAll('a[data-ext-link="karaoke-rt"]'),
+        );
+        const validRt = rtLinks.every(
+          (a) =>
+            a.href.startsWith("https://rutube.ru/search/?query=") &&
+            a.href.length > 35,
+        );
+        addResult(
+          "3. Ссылки RuTube (формат ?query=...)",
+          rtLinks.length === 5 && validRt,
+          `Найдено RuTube-ссылок: ${rtLinks.length}/5`,
+        );
+
+        // 4. Расчёт таймера по МСК (UTC+3)
+        const sampleTest = getMoscowCountdown(
+          new Date("2026-12-31T23:00:00+03:00").getTime(),
+        );
+        addResult(
+          "4. Таймер 2027 по Московскому времени (UTC+3)",
+          !sampleTest.finished &&
+            sampleTest.days === 0 &&
+            sampleTest.hours === 1 &&
+            sampleTest.mins === 0,
+          `Тест за 1 час до МСК: ${sampleTest.hours}ч ${sampleTest.mins}м`,
+        );
+
+        // 5. Анимированная SVG-ёлка и игрушки
+        const treeSvg = document.getElementById("christmasTreeSvg");
+        const ornaments = treeSvg
+          ? treeSvg.querySelectorAll(".svg-ornament").length
+          : 0;
+        const swayAnim = treeSvg
+          ? getComputedStyle(treeSvg.querySelector(".svg-tree-sway"))
+              .animationName
+          : "none";
+        addResult(
+          "5. Анимированная SVG-ёлка и гирлянда",
+          !!treeSvg && ornaments >= 10 && swayAnim !== "none",
+          `Игрушек: ${ornaments}, анимация: ${swayAnim}`,
+        );
+
+        // 6. Поддержка Web Audio API (Jingle Bells)
+        const hasAudio = !!(window.AudioContext || window.webkitAudioContext);
+        addResult(
+          "6. Web Audio API (Jingle Bells)",
+          hasAudio && JINGLE_BELLS.length > 20,
+          hasAudio
+            ? `Поддерживается, нот в мелодии: ${JINGLE_BELLS.length}`
+            : "Не поддерживается",
+        );
+
+        // 7. localStorage и проверка роли администратора («Богдан»)
+        let lsOk = false;
+        try {
+          localStorage.setItem("party2027_test_key", "ok");
+          lsOk = localStorage.getItem("party2027_test_key") === "ok";
+          localStorage.removeItem("party2027_test_key");
+        } catch (e) {
+          lsOk = false;
+        }
+        const adminOk =
+          isAdminName("Богдан") &&
+          isAdminName("  богдан ") &&
+          !isAdminName("Гость");
+        addResult(
+          "7. localStorage и роль администратора «Богдан»",
+          lsOk && adminOk,
+          `localStorage: ${lsOk ? "OK" : "FAIL"}, админ-чек: ${adminOk ? "OK" : "FAIL"}`,
+        );
+
+        // 8. Рандомайзер фантов без мгновенного повтора
+        let noRepeatOk = true;
+        let prev = 0;
+        for (let i = 0; i < 30; i++) {
+          const next = pickNextFantIndex(FANTS.light, prev);
+          if (next === prev) {
+            noRepeatOk = false;
+            break;
+          }
+          prev = next;
+        }
+        addResult(
+          "8. Генератор фантов (без повтора подряд)",
+          noRepeatOk && FANTS.light.length >= 12 && FANTS.adult.length >= 12,
+          `Лайт: ${FANTS.light.length}, Взрослые: ${FANTS.adult.length}, повторов: 0`,
+        );
+
+        const passed = results.filter((r) => r.ok).length;
+        const summaryEl = document.getElementById("testSummary");
+        summaryEl.textContent = `ИТОГО: PASS ${passed} / ${results.length} | FAIL ${results.length - passed}`;
+        summaryEl.className =
+          passed === results.length
+            ? "font-mono text-xs sm:text-sm px-3 py-2 rounded-xl bg-emeraldRich/20 border border-emeraldRich/50 mb-3 text-emerald-300 font-bold"
+            : "font-mono text-xs sm:text-sm px-3 py-2 rounded-xl bg-fieryRed/20 border border-fieryRed/50 mb-3 text-red-300 font-bold";
+
+        document.getElementById("testResultsList").innerHTML = results
+          .map(
+            (r) => `
+        <li class="p-3 rounded-xl bg-obsidian/80 border ${r.ok ? "border-emeraldRich/35" : "border-fieryRed/50"} flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold text-ivory">${r.name}</div>
+            <div class="font-mono text-[11px] text-sageGold mt-0.5">${r.detail}</div>
+          </div>
+          <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-lg shrink-0 ${r.ok ? "bg-emeraldRich/20 text-emeraldRich" : "bg-fieryRed/20 text-red-400"}">
+            ${r.ok ? "PASS" : "FAIL"}
+          </span>
+        </li>
+      `,
+          )
+          .join("");
+      }
+
+      const testModal = document.getElementById("testModal");
+      document.getElementById("openTestsBtn").addEventListener("click", () => {
+        testModal.classList.remove("hidden");
+        testModal.classList.add("flex");
+        runSelfTests();
+      });
+      document
+        .getElementById("closeTestModalBtn")
+        .addEventListener("click", () => {
+          testModal.classList.add("hidden");
+          testModal.classList.remove("flex");
+        });
+      document
+        .getElementById("rerunTestsBtn")
+        .addEventListener("click", runSelfTests);
+
+      /* Инициализация всех разделов */
+      renderGames();
+      renderDances();
+      renderKaraoke();
+      renderUserAndRole();
+    </script>
+  </body>
+</html>
