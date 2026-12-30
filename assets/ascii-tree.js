@@ -36,37 +36,37 @@
         display: block;
         width: 100%;
         height: auto;
-        max-height: 82vh;
+        max-height: 88vh;
         cursor: pointer;
       }
       .ascii-hud {
-        padding: 8px 0 4px 0;
+        padding: 6px 0 2px 0;
         text-align: center;
         background: transparent;
       }
       .ascii-countdown {
-        font-size: 15px;
+        font-size: 18px;
         color: #f5c451;
-        letter-spacing: 0.8px;
-        margin-bottom: 8px;
-        text-shadow: 0 0 12px rgba(245, 196, 81, 0.8);
-        font-weight: 600;
+        letter-spacing: 1px;
+        margin-bottom: 6px;
+        text-shadow: 0 0 14px rgba(245, 196, 81, 0.9);
+        font-weight: 700;
       }
       .ascii-controls {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 6px;
         justify-content: center;
       }
       .ascii-btn {
         appearance: none;
-        border: 1px solid rgba(230, 184, 0, 0.6);
-        background: rgba(13, 74, 48, 0.65);
+        border: 1px solid rgba(230, 184, 0, 0.55);
+        background: rgba(10, 60, 40, 0.7);
         color: #fef3c7;
         font-family: inherit;
-        font-size: 13px;
-        padding: 8px 14px;
-        border-radius: 12px;
+        font-size: 11px;
+        padding: 6px 10px;
+        border-radius: 10px;
         cursor: pointer;
       }
       .ascii-btn:active { transform: scale(0.96); }
@@ -120,17 +120,15 @@
     const btnFirework = widget.querySelector("#ascii-btn-firework");
 
     let COLS = 72;
-    const ROWS = 62;
+    const ROWS = 70;
     let cellW = 8;
     let cellH = 12;
     let fontSize = 11;
 
     let startTime = performance.now();
-    let demoTargetMs = null;
     let celebrated = false;
     let yearBurstActive = 0;
     let totalBursts = 0;
-    let scrollProgress = 0;
 
     let treeNodes = [];
     let yearNodes = [];
@@ -142,25 +140,14 @@
     let nextAutoFirework = 0;
     let goatAnim = 0;
 
-    function updateScrollProgress() {
-      const hero = document.getElementById("hero") || widget.closest("section");
-      if (!hero) { scrollProgress = 1; return; }
-      const rect = hero.getBoundingClientRect();
-      const viewH = window.innerHeight || 800;
-      const visible = Math.max(0, Math.min(1, (viewH - rect.top) / (viewH + rect.height * 0.5)));
-      scrollProgress = Math.max(0, Math.min(1, visible));
-    }
-
-    window.addEventListener("scroll", updateScrollProgress, { passive: true });
-    window.addEventListener("resize", updateScrollProgress);
-    updateScrollProgress();
+    const ASSEMBLY_DURATION = 10; // seconds bottom-up
 
     function resize() {
-      const wrapW = Math.max(300, Math.min(widget.clientWidth || 360, 1000));
-      COLS = wrapW < 480 ? 66 : 82;
+      const wrapW = Math.max(280, Math.min(widget.clientWidth || 360, 1100));
+      COLS = wrapW < 480 ? 70 : 88;
       cellW = wrapW / COLS;
-      cellH = cellW * 1.38;
-      fontSize = Math.max(8, Math.floor(cellH * 0.88));
+      cellH = cellW * 1.32;
+      fontSize = Math.max(7, Math.floor(cellH * 0.86));
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       const cssH = Math.round(ROWS * cellH);
@@ -177,11 +164,11 @@
 
     function initSnow() {
       snow = [];
-      for (let i = 0; i < 45; i++) {
+      for (let i = 0; i < 50; i++) {
         snow.push({
           x: Math.random() * COLS,
           y: Math.random() * ROWS,
-          vy: 0.9 + Math.random() * 1.6,
+          vy: 0.7 + Math.random() * 1.4,
           ch: Math.random() < 0.5 ? "." : "*",
         });
       }
@@ -190,7 +177,7 @@
     function buildTreeGeometry() {
       treeNodes = [];
       const cx = Math.floor(COLS / 2);
-      const starY = 4;
+      const starY = 3;
 
       const starOffsets = [
         [0, -1, "^"], [-1, 0, "<"], [0, 0, "*"], [1, 0, ">"], [0, 1, "v"],
@@ -199,18 +186,20 @@
       for (const [dx, dy, ch] of starOffsets) {
         treeNodes.push({
           tx: cx + dx, ty: starY + dy,
-          sx: cx + (Math.random() - 0.5) * 18, sy: ROWS + 2 + Math.random() * 6,
-          kind: "star", ch, phase: Math.random() * 6.28, delay: 0.12 + Math.random() * 0.08,
+          sx: cx + (Math.random() - 0.5) * 16, sy: ROWS + 1 + Math.random() * 4,
+          kind: "star", ch, phase: Math.random() * 6.28,
+          delay: 0.05 + Math.random() * 0.05,
         });
       }
 
       const tiers = [
-        { y0: 6, h: 5, w0: 1, w1: 6 },
-        { y0: 10, h: 5, w0: 3, w1: 11 },
-        { y0: 14, h: 5, w0: 5, w1: 15 },
-        { y0: 18, h: 5, w0: 7, w1: 19 },
-        { y0: 22, h: 6, w0: 9, w1: 23 },
-        { y0: 27, h: 6, w0: 11, w1: 27 },
+        { y0: 5, h: 5, w0: 1, w1: 5 },
+        { y0: 9, h: 5, w0: 3, w1: 10 },
+        { y0: 13, h: 5, w0: 5, w1: 14 },
+        { y0: 17, h: 5, w0: 7, w1: 18 },
+        { y0: 21, h: 6, w0: 9, w1: 22 },
+        { y0: 26, h: 6, w0: 11, w1: 26 },
+        { y0: 31, h: 5, w0: 13, w1: 29 },
       ];
       const used = new Set();
 
@@ -226,33 +215,34 @@
 
             const edge = Math.abs(dx) === half;
             let kind = "foliage";
-            if (!edge && Math.random() < 0.11) kind = "ornament";
+            if (!edge && Math.random() < 0.12) kind = "ornament";
             else if (edge) kind = "edge";
 
-            const progressY = (34 - y) / 28;
+            // Bottom-up delay: lower y (higher on screen) has higher delay
+            const progressFromBottom = (y - 5) / 32;
             treeNodes.push({
               tx: x, ty: y,
-              sx: cx + (Math.random() - 0.5) * 26,
-              sy: ROWS + 1 + Math.random() * 9,
+              sx: cx + (Math.random() - 0.5) * 20,
+              sy: ROWS + Math.random() * 6,
               kind,
               ch: edge ? (dx < 0 ? "/" : "\\") : CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)],
               colorIdx: Math.floor(Math.random() * 3),
               phase: Math.random() * 6.28,
-              delay: progressY * 0.8 + Math.random() * 0.07,
+              delay: progressFromBottom * (ASSEMBLY_DURATION * 0.85) + Math.random() * 0.15,
             });
           }
         }
       }
 
-      for (let y = 33; y <= 35; y++) {
+      for (let y = 36; y <= 38; y++) {
         for (let dx = -2; dx <= 2; dx++) {
           treeNodes.push({
             tx: cx + dx, ty: y,
-            sx: cx + dx, sy: ROWS + 3,
+            sx: cx + dx, sy: ROWS + 2,
             kind: "trunk",
             ch: Math.abs(dx) === 2 ? "|" : "#",
             phase: 0,
-            delay: 0.04 + Math.random() * 0.04,
+            delay: 0.02 + Math.random() * 0.03,
           });
         }
       }
@@ -262,12 +252,12 @@
       if (explodeOld && yearNodes.length) {
         for (const n of yearNodes) {
           const ang = Math.random() * Math.PI * 2;
-          const spd = 5 + Math.random() * 12;
+          const spd = 4 + Math.random() * 10;
           sparks.push({
             x: n.tx, y: n.ty,
-            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 3,
-            life: 0.8 + Math.random() * 0.5, maxLife: 1.3,
-            color: Math.random() < 0.55 ? "#f5c451" : "#f97316",
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2,
+            life: 0.7 + Math.random() * 0.4, maxLife: 1.2,
+            color: Math.random() < 0.5 ? "#f5c451" : "#f97316",
             ch: CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)],
           });
         }
@@ -279,7 +269,7 @@
       const gap = 2;
       const totalW = yearStr.length * charW + (yearStr.length - 1) * gap;
       const startX = Math.floor((COLS - totalW) / 2);
-      const startY = 42;
+      const startY = 46;
 
       for (let i = 0; i < yearStr.length; i++) {
         const glyph = FONT_5X7[yearStr[i]];
@@ -291,10 +281,10 @@
               yearNodes.push({
                 tx: gx + c,
                 ty: startY + r,
-                sx: gx + c + (Math.random() - 0.5) * 12,
-                sy: explodeOld ? startY + r - 6 - Math.random() * 6 : ROWS + 2 + Math.random() * 5,
+                sx: gx + c + (Math.random() - 0.5) * 10,
+                sy: explodeOld ? startY + r - 5 : ROWS + 1 + Math.random() * 4,
                 phase: Math.random() * 6.28,
-                delay: explodeOld ? Math.random() * 0.25 : 0.5 + i * 0.07,
+                delay: explodeOld ? Math.random() * 0.2 : 0.4 + i * 0.06,
               });
             }
           }
@@ -304,7 +294,7 @@
       goatNodes = [];
       if (yearStr === "2027") {
         const goatStartX = Math.floor(COLS / 2) - 5;
-        const goatStartY = 41;
+        const goatStartY = 45;
         GOAT_ART.forEach((line, ri) => {
           for (let ci = 0; ci < line.length; ci++) {
             if (line[ci] !== " ") {
@@ -320,56 +310,30 @@
       }
     }
 
-    function launchRocket(targetX, targetY, paletteMode) {
-      const rx = targetX ?? (6 + Math.random() * (COLS - 12));
-      const ry = targetY ?? (2 + Math.random() * 12);
-      rockets.push({
-        x: rx + (Math.random() - 0.5) * 6,
-        y: ROWS - 1,
-        tx: rx,
-        ty: ry,
-        vy: -(28 + Math.random() * 10),
-        palette: paletteMode || (Math.random() < 0.5 ? "gold" : "fire"),
-      });
-    }
-
-    function burstAt(x, y, palette) {
-      totalBursts += 1;
-      const colors = palette === "gold"
-        ? ["#fff1b8", "#f5c451", "#e6b800", "#f97316"]
-        : ["#ef4444", "#f97316", "#f5c451", "#fff1b8"];
-      const count = 32 + Math.floor(Math.random() * 16);
+    function launchBigSalute() {
+      const cx = COLS / 2;
+      const burstY = 4 + Math.random() * 6;
+      const colors = ["#ef4444", "#f97316", "#f5c451", "#fff1b8", "#22c55e", "#3b82f6", "#a855f7"];
+      const count = 90 + Math.floor(Math.random() * 40);
       for (let i = 0; i < count; i++) {
-        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
-        const spd = 5 + Math.random() * 14;
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+        const spd = 6 + Math.random() * 18;
         sparks.push({
-          x, y,
+          x: cx, y: burstY,
           vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd * 0.7,
-          life: 0.8 + Math.random() * 0.8,
-          maxLife: 1.6,
+          vy: Math.sin(ang) * spd * 0.65,
+          life: 1.1 + Math.random() * 0.9,
+          maxLife: 2.0,
           color: colors[i % colors.length],
           ch: FIRE_CHARS[i % FIRE_CHARS.length],
         });
       }
-    }
-
-    function launchSalvo() {
-      const spots = [
-        [COLS * 0.18, 5, "fire"],
-        [COLS * 0.5, 2, "gold"],
-        [COLS * 0.82, 5, "fire"],
-        [COLS * 0.32, 9, "gold"],
-        [COLS * 0.68, 9, "fire"],
-      ];
-      spots.forEach(([x, y, p], idx) => {
-        setTimeout(() => launchRocket(x, y, p), idx * 160);
-      });
+      totalBursts += 1;
     }
 
     function getTargetState() {
       const now = Date.now();
-      const target = demoTargetMs ?? TARGET_MSK_MS;
+      const target = TARGET_MSK_MS;
       const diff = target - now;
       if (diff <= 0) {
         return { is2027: true, yearText: "2027", subText: "🐐 НОВЫЙ ГОД", remSec: 0 };
@@ -395,21 +359,13 @@
       const elapsed = (ts - startTime) / 1000;
       const state = getTargetState();
 
-      const scrollDriven = scrollProgress * 4.5;
-      const effectiveElapsed = Math.max(elapsed * 0.4, scrollDriven);
-
       if (state.yearText !== currentYearShown) {
         buildYearGeometry(state.yearText, true);
         yearBurstActive = ts;
       }
       if (state.is2027 && !celebrated) {
         celebrated = true;
-        launchSalvo();
-      }
-
-      if (effectiveElapsed > 2.2 && ts > nextAutoFirework) {
-        launchRocket();
-        nextAutoFirework = ts + (state.is2027 ? 1000 : 2400) + Math.random() * 1200;
+        launchBigSalute();
       }
 
       const wCss = canvas.clientWidth;
@@ -421,7 +377,7 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      ctx.fillStyle = "rgba(255, 241, 184, 0.28)";
+      ctx.fillStyle = "rgba(255, 241, 184, 0.22)";
       for (const s of snow) {
         s.y += s.vy * dt;
         if (s.y > ROWS) { s.y = 0; s.x = Math.random() * COLS; }
@@ -430,48 +386,48 @@
 
       const cx = Math.floor(COLS / 2);
       for (const n of treeNodes) {
-        const localT = Math.max(0, Math.min(1, (effectiveElapsed - n.delay) / 1.05));
+        const localT = Math.max(0, Math.min(1, (elapsed - n.delay) / 1.4));
         if (localT <= 0) continue;
         const ease = 1 - Math.pow(1 - localT, 3);
         const x = n.sx + (n.tx - n.sx) * ease;
         const y = n.sy + (n.ty - n.sy) * ease;
 
         if (n.kind === "star") {
-          const pulse = 0.65 + 0.35 * Math.sin(elapsed * 5.2 + n.phase);
+          const pulse = 0.7 + 0.3 * Math.sin(elapsed * 3.5 + n.phase);
           ctx.fillStyle = `rgba(255, 241, 184, ${pulse})`;
           ctx.shadowColor = "#f5c451";
-          ctx.shadowBlur = 14;
+          ctx.shadowBlur = 12;
           ctx.fillText(n.ch, (x + 0.5) * cellW, (y + 0.5) * cellH);
           ctx.shadowBlur = 0;
         } else if (n.kind === "trunk") {
           ctx.fillStyle = "#b45309";
           ctx.fillText(n.ch, (x + 0.5) * cellW, (y + 0.5) * cellH);
         } else if (n.kind === "ornament") {
-          const blink = 0.6 + 0.4 * Math.sin(elapsed * 4.2 + n.phase);
+          const blink = 0.65 + 0.35 * Math.sin(elapsed * 2.8 + n.phase);
           const cols = ["#ef4444", "#f5c451", "#f97316"];
           ctx.fillStyle = cols[n.colorIdx];
           ctx.globalAlpha = blink;
           ctx.shadowColor = cols[n.colorIdx];
-          ctx.shadowBlur = 8;
+          ctx.shadowBlur = 6;
           ctx.fillText("O", (x + 0.5) * cellW, (y + 0.5) * cellH);
           ctx.shadowBlur = 0;
           ctx.globalAlpha = 1;
         } else {
-          const normY = (n.ty - 6) / 28;
-          const spiralPhase = normY * 14 - elapsed * 2.2;
-          const spiralX = cx + Math.sin(spiralPhase) * (3 + normY * 18);
-          const isGarland = Math.cos(spiralPhase) > 0 && Math.abs(n.tx - spiralX) < 1.4;
+          const normY = (n.ty - 5) / 32;
+          const spiralPhase = normY * 12 - elapsed * 1.4;
+          const spiralX = cx + Math.sin(spiralPhase) * (2 + normY * 16);
+          const isGarland = Math.cos(spiralPhase) > 0 && Math.abs(n.tx - spiralX) < 1.3;
 
-          if (isGarland && localT >= 0.88) {
+          if (isGarland && localT >= 0.9) {
             ctx.fillStyle = "#f5c451";
             ctx.shadowColor = "#f5c451";
-            ctx.shadowBlur = 7;
+            ctx.shadowBlur = 5;
             ctx.fillText("*", (x + 0.5) * cellW, (y + 0.5) * cellH);
             ctx.shadowBlur = 0;
           } else {
-            const greens = ["#15803d", "#16a34a", "#22c55e"];
-            ctx.fillStyle = n.kind === "edge" ? "#34d399" : greens[(n.colorIdx + Math.floor(elapsed + n.phase)) % 3];
-            const sym = n.kind === "edge" ? n.ch : CODE_CHARS[Math.floor(elapsed * 2.6 + n.phase * 7) % CODE_CHARS.length];
+            const greens = ["#0f766e", "#15803d", "#16a34a"];
+            ctx.fillStyle = n.kind === "edge" ? "#34d399" : greens[(n.colorIdx + Math.floor(elapsed * 0.5 + n.phase)) % 3];
+            const sym = n.kind === "edge" ? n.ch : CODE_CHARS[Math.floor(elapsed * 1.6 + n.phase * 5) % CODE_CHARS.length];
             ctx.fillText(sym, (x + 0.5) * cellW, (y + 0.5) * cellH);
           }
         }
@@ -480,9 +436,9 @@
       const yearColor = state.is2027 ? "#f97316" : "#fff1b8";
       const yearGlow = state.is2027 ? "#ef4444" : "#e6b800";
       ctx.shadowColor = yearGlow;
-      ctx.shadowBlur = state.is2027 ? 16 : 8;
+      ctx.shadowBlur = state.is2027 ? 14 : 7;
       for (const n of yearNodes) {
-        const localT = Math.max(0, Math.min(1, (effectiveElapsed - n.delay) / 0.85));
+        const localT = Math.max(0, Math.min(1, (elapsed - n.delay) / 0.9));
         if (localT <= 0) continue;
         const ease = 1 - Math.pow(1 - localT, 3);
         const x = n.sx + (n.tx - n.sx) * ease;
@@ -493,34 +449,22 @@
       ctx.shadowBlur = 0;
 
       if (state.is2027 && goatNodes.length) {
-        goatAnim += dt * 2.1;
-        const bob = Math.sin(goatAnim) * 0.55;
+        goatAnim += dt * 1.6;
+        const bob = Math.sin(goatAnim) * 0.4;
         ctx.fillStyle = "#f97316";
         ctx.shadowColor = "#ef4444";
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = 8;
         for (const g of goatNodes) {
           ctx.fillText(g.ch, (g.tx + 0.5) * cellW, (g.ty + 0.5 + bob) * cellH);
         }
         ctx.shadowBlur = 0;
       }
 
-      for (let i = rockets.length - 1; i >= 0; i--) {
-        const r = rockets[i];
-        r.y += r.vy * dt;
-        if (r.y <= r.ty) {
-          burstAt(r.tx, r.ty, r.palette);
-          rockets.splice(i, 1);
-        } else {
-          ctx.fillStyle = "#f5c451";
-          ctx.fillText("|", r.x * cellW, r.y * cellH);
-        }
-      }
-
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
         s.x += s.vx * dt;
         s.y += s.vy * dt;
-        s.vy += 7 * dt;
+        s.vy += 6 * dt;
         s.life -= dt;
         if (s.life <= 0) { sparks.splice(i, 1); continue; }
         ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
@@ -539,7 +483,7 @@
       buildTreeGeometry();
       buildYearGeometry(getTargetState().yearText, false);
     });
-    btnFirework?.addEventListener("click", launchSalvo);
+    btnFirework?.addEventListener("click", launchBigSalute);
 
     window.addEventListener("resize", resize);
     resize();
