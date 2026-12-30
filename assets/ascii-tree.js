@@ -31,12 +31,13 @@
         background: transparent;
         border: none;
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        position: relative;
       }
       #ascii-tree-canvas {
         display: block;
         width: 100%;
         height: auto;
-        max-height: 70vh;
+        max-height: 75vh;
         cursor: pointer;
       }
       .ascii-hud {
@@ -121,7 +122,7 @@
     const btnDemo = widget.querySelector("#ascii-btn-demo");
 
     let COLS = 72;
-    const ROWS = 58; // taller tree
+    const ROWS = 58;
     let cellW = 8;
     let cellH = 12;
     let fontSize = 11;
@@ -131,6 +132,7 @@
     let celebrated = false;
     let yearBurstActive = 0;
     let totalBursts = 0;
+    let scrollProgress = 0; // 0..1 based on hero scroll
 
     let treeNodes = [];
     let yearNodes = [];
@@ -141,6 +143,25 @@
     let currentYearShown = "";
     let nextAutoFirework = 0;
     let goatAnim = 0;
+
+    function updateScrollProgress() {
+      const hero = document.getElementById("hero") || widget.closest("section");
+      if (!hero) {
+        scrollProgress = 1;
+        return;
+      }
+      const rect = hero.getBoundingClientRect();
+      const viewH = window.innerHeight || 800;
+      // Progress: when hero is fully in view or scrolling through it
+      const start = viewH * 0.15;
+      const end = viewH * 0.85;
+      const visible = Math.max(0, Math.min(1, (viewH - rect.top) / (viewH + rect.height * 0.6)));
+      scrollProgress = Math.max(0, Math.min(1, visible));
+    }
+
+    window.addEventListener("scroll", updateScrollProgress, { passive: true });
+    window.addEventListener("resize", updateScrollProgress);
+    updateScrollProgress();
 
     function resize() {
       const wrapW = Math.max(300, Math.min(widget.clientWidth || 360, 900));
@@ -187,7 +208,7 @@
         treeNodes.push({
           tx: cx + dx, ty: starY + dy,
           sx: cx + (Math.random() - 0.5) * 20, sy: ROWS + 3 + Math.random() * 8,
-          kind: "star", ch, phase: Math.random() * 6.28, delay: 2.2 + Math.random() * 0.4,
+          kind: "star", ch, phase: Math.random() * 6.28, delay: 0.15 + Math.random() * 0.1,
         });
       }
 
@@ -225,7 +246,7 @@
               ch: edge ? (dx < 0 ? "/" : "\\") : CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)],
               colorIdx: Math.floor(Math.random() * 3),
               phase: Math.random() * 6.28,
-              delay: progressY * 2.8 + Math.random() * 0.35, // slower build
+              delay: progressY * 0.85 + Math.random() * 0.08, // scroll-mapped
             });
           }
         }
@@ -239,7 +260,7 @@
             kind: "trunk",
             ch: Math.abs(dx) === 2 ? "|" : "#",
             phase: 0,
-            delay: Math.random() * 0.3,
+            delay: 0.05 + Math.random() * 0.05,
           });
         }
       }
@@ -281,7 +302,7 @@
                 sx: gx + c + (Math.random() - 0.5) * 14,
                 sy: explodeOld ? startY + r - 7 - Math.random() * 7 : ROWS + 3 + Math.random() * 6,
                 phase: Math.random() * 6.28,
-                delay: explodeOld ? Math.random() * 0.4 : 0.8 + i * 0.15 + Math.random() * 0.2,
+                delay: explodeOld ? Math.random() * 0.3 : 0.55 + i * 0.08,
               });
             }
           }
@@ -382,6 +403,10 @@
       const elapsed = (ts - startTime) / 1000;
       const state = getTargetState();
 
+      // Scroll-driven effective time for assembly (0..1 maps to build progress)
+      const scrollDriven = scrollProgress * 4.2; // stretch so full scroll builds the tree
+      const effectiveElapsed = Math.max(elapsed * 0.35, scrollDriven);
+
       if (state.yearText !== currentYearShown) {
         buildYearGeometry(state.yearText, true);
         yearBurstActive = ts;
@@ -391,7 +416,7 @@
         launchSalvo();
       }
 
-      if (elapsed > 2.5 && ts > nextAutoFirework) {
+      if (effectiveElapsed > 2.5 && ts > nextAutoFirework) {
         launchRocket();
         nextAutoFirework = ts + (state.is2027 ? 1100 : 2600) + Math.random() * 1400;
       }
@@ -415,7 +440,7 @@
 
       const cx = Math.floor(COLS / 2);
       for (const n of treeNodes) {
-        const localT = Math.max(0, Math.min(1, (elapsed - n.delay) / 1.6)); // slower
+        const localT = Math.max(0, Math.min(1, (effectiveElapsed - n.delay) / 1.1));
         if (localT <= 0) continue;
         const ease = 1 - Math.pow(1 - localT, 3);
         const x = n.sx + (n.tx - n.sx) * ease;
@@ -468,7 +493,7 @@
       ctx.shadowColor = yearGlow;
       ctx.shadowBlur = state.is2027 ? 14 : 7;
       for (const n of yearNodes) {
-        const localT = Math.max(0, Math.min(1, (elapsed - n.delay) / 1.1));
+        const localT = Math.max(0, Math.min(1, (effectiveElapsed - n.delay) / 0.9));
         if (localT <= 0) continue;
         const ease = 1 - Math.pow(1 - localT, 3);
         const x = n.sx + (n.tx - n.sx) * ease;
