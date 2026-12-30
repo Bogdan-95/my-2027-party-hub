@@ -1,1 +1,537 @@
-SEE_LOCAL_FILE
+<!doctype html>
+<html lang="ru" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050b09" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="НГ 2027 Hub" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+    <meta property="og:title" content="Новый год 2027 — Party Hub" />
+    <meta property="og:description" content="Интерактивный хаб для новогодней вечеринки: игры, живые активности, караоке, фанты и тосты." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <title>Новый год 2027 — Party Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+              mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+            },
+            colors: {
+              obsidian: "#050b09",
+              spruceDark: "#0a1a14",
+              cardBg: "#0b1712",
+              goldWarm: "#f5c451",
+              goldRich: "#e6b800",
+              emeraldRich: "#10b981",
+              spruceDeep: "#0f5132",
+              fieryRed: "#dc2626",
+              fieryOrange: "#f97316",
+              ivory: "#f8f5ec",
+              sageGold: "#a7c4b5",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      :root { color-scheme: dark; --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px); }
+      body {
+        background-color: #050b09;
+        background-image:
+          radial-gradient(circle at 50% 8%, rgba(16, 185, 129, 0.14) 0%, transparent 50%),
+          radial-gradient(circle at 80% 20%, rgba(245, 196, 81, 0.08) 0%, transparent 42%),
+          radial-gradient(circle at 20% 70%, rgba(220, 38, 38, 0.06) 0%, transparent 40%),
+          radial-gradient(circle at 75% 85%, rgba(249, 115, 22, 0.05) 0%, transparent 38%),
+          linear-gradient(180deg, #050b09 0%, #081510 50%, #050b09 100%);
+        color: #f8f5ec;
+        min-height: 100dvh;
+        overflow-x: hidden;
+      }
+      .aristocrat-card {
+        background: linear-gradient(155deg, rgba(11, 23, 18, 0.95), rgba(6, 14, 11, 0.93));
+        border: 1px solid rgba(230, 184, 0, 0.5);
+        box-shadow: 0 12px 32px -14px rgba(0,0,0,0.75), inset 0 1px 0 rgba(245,196,81,0.14);
+        backdrop-filter: blur(10px);
+      }
+      .nav-btn[data-active="true"] {
+        color: #f5c451;
+        background: rgba(230, 184, 0, 0.22);
+        border-color: rgba(245, 196, 81, 0.7);
+      }
+      .safe-top { padding-top: max(0.75rem, var(--safe-top)); }
+      .safe-bottom { padding-bottom: max(0.6rem, var(--safe-bottom)); }
+      .main-bottom-pad { padding-bottom: calc(6.5rem + var(--safe-bottom)); }
+
+      #hero { z-index: 2; }
+
+      @media (max-width: 640px) {
+        #hero {
+          min-height: 100dvh;
+          padding-left: 0.5rem;
+          padding-right: 0.5rem;
+          padding-top: max(0.5rem, var(--safe-top));
+          padding-bottom: max(5.5rem, calc(4.5rem + var(--safe-bottom)));
+        }
+        .ascii-countdown {
+          font-size: 22px !important;
+        }
+        .ascii-btn {
+          font-size: 13px !important;
+          padding: 8px 14px !important;
+        }
+        .nav-btn {
+          font-size: 13px;
+          padding: 0.4rem 0.6rem;
+        }
+        #gamesGrid, #liveGrid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      html { scroll-behavior: smooth; }
+      @keyframes panelIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .tab-panel.anim-in { animation: panelIn 0.35s ease-out; }
+      .nav-btn {
+        transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .nav-btn:active { transform: scale(0.93); }
+      .nav-btn[data-active="true"] { box-shadow: 0 0 14px rgba(245, 196, 81, 0.45); }
+      .nav-btn[data-tab="live"][data-active="true"] { box-shadow: 0 0 14px rgba(16, 185, 129, 0.5); }
+      .nav-btn[data-tab="karaoke"][data-active="true"] { box-shadow: 0 0 14px rgba(249, 115, 22, 0.5); }
+      .nav-btn[data-tab="fants"][data-active="true"] { box-shadow: 0 0 14px rgba(220, 38, 38, 0.5); }
+      .nav-btn[data-tab="toasts"][data-active="true"] { box-shadow: 0 0 14px rgba(245, 196, 81, 0.55); }
+      .nav-btn[data-tab="scoreboard"][data-active="true"] { box-shadow: 0 0 14px rgba(217, 119, 6, 0.5); }
+      #sparkCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+      @media (max-width: 640px) {
+        nav {
+          position: fixed !important;
+          bottom: 0; left: 0; right: 0;
+          top: auto !important;
+          z-index: 30;
+          padding-bottom: max(0.45rem, var(--safe-bottom));
+          backdrop-filter: blur(14px);
+          background: rgba(5, 11, 9, 0.92);
+          border-top: 1px solid rgba(230, 184, 0, 0.35);
+          border-bottom: none;
+        }
+        nav > div { display: grid !important; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+        .nav-btn { font-size: 11px; padding: 6px 2px; text-align: center; line-height: 1.15; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+        .nav-btn span { display: block; }
+      }
+      @media (min-width: 641px) {
+        nav > div { justify-content: center; gap: 8px; }
+      }
+    </style>
+  </head>
+  <body class="font-sans antialiased">
+    <canvas id="sparkCanvas" aria-hidden="true"></canvas>
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-cardBg border border-goldWarm/60 text-goldWarm font-mono text-xs opacity-0 pointer-events-none transition-all">Готово!</div>
+
+    <section id="hero" class="relative min-h-[100dvh] flex flex-col items-center justify-center px-3 safe-top overflow-hidden" style="padding-top: max(0.6rem, var(--safe-top));">
+      <div id="treeMount" class="w-full max-w-3xl flex flex-col items-center justify-center"></div>
+    </section>
+
+    <div id="hub" class="relative z-10 min-h-screen flex flex-col">
+      <nav class="sticky top-0 z-30 bg-obsidian/92 backdrop-blur-lg border-b border-goldRich/30">
+        <div class="max-w-6xl mx-auto px-3 py-2 flex gap-1 overflow-x-auto">
+          <button type="button" data-tab="games" data-active="true" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium">🎮 Игры</button>
+          <button type="button" data-tab="live" data-active="false" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium">🎉 Живые</button>
+          <button type="button" data-tab="karaoke" data-active="false" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium">🎤 Караоке</button>
+          <button type="button" data-tab="fants" data-active="false" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium">🎲 Фанты</button>
+          <button type="button" data-tab="toasts" data-active="false" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium">🍾 Тосты</button>
+          <button type="button" data-tab="scoreboard" data-active="false" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium">🏆 Табло</button>
+        </div>
+      </nav>
+
+      <main class="flex-1 max-w-6xl w-full mx-auto px-4 pt-6 main-bottom-pad">
+        <section id="tab-games" class="tab-panel space-y-5">
+          <h2 class="text-2xl font-bold text-ivory">🎮 Браузерные игры</h2>
+          <p class="text-sm text-sageGold">Бесплатные игры без регистрации. Открываются в новой вкладке. Работают с российских устройств.</p>
+          <div id="gamesGrid" class="grid gap-4"></div>
+        </section>
+
+        <section id="tab-live" class="tab-panel hidden space-y-5">
+          <h2 class="text-2xl font-bold text-ivory">🎉 Живые активности</h2>
+          <p class="text-sm text-sageGold">Без телефонов. Сидя или вставая. Для взрослых и детей.</p>
+          <div id="liveGrid" class="grid gap-4"></div>
+        </section>
+
+        <section id="tab-karaoke" class="tab-panel hidden space-y-5">
+          <h2 class="text-2xl font-bold text-ivory">🎤 Караоке</h2>
+          <p class="text-sm text-sageGold">Новогодние песни от советских до современных + подборки.</p>
+          <div id="karaokeGrid" class="grid gap-3"></div>
+          <a href="https://rutube.ru/channel/32719004/" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-goldWarm text-sm underline">Все подборки на RuTube →</a>
+        </section>
+
+        <section id="tab-fants" class="tab-panel hidden space-y-5">
+          <h2 class="text-2xl font-bold text-ivory">🎲 Фанты</h2>
+          <p class="text-sm text-sageGold">Весёлые задания для взрослых. Список скрыт.</p>
+          <button id="drawFantBtn" type="button" class="px-5 py-3 rounded-2xl bg-goldWarm text-obsidian font-bold">Вытянуть фант</button>
+          <div id="fantResult" class="aristocrat-card rounded-2xl p-5 min-h-[100px] text-center text-ivory"></div>
+          <div id="fantsList" class="hidden space-y-2 text-sm text-sageGold"></div>
+        </section>
+
+        <section id="tab-toasts" class="tab-panel hidden space-y-5">
+          <h2 class="text-2xl font-bold text-ivory">🍾 Тосты</h2>
+          <button id="throwToastBtn" type="button" class="px-5 py-3 rounded-2xl bg-goldWarm text-obsidian font-bold">Кинуть тост</button>
+          <div id="toastResult" class="aristocrat-card rounded-2xl p-5 min-h-[120px] text-center text-ivory"></div>
+        </section>
+
+        <section id="tab-scoreboard" class="tab-panel hidden space-y-5">
+          <h2 class="text-2xl font-bold text-ivory">🏆 Табло</h2>
+          <p class="text-sm text-sageGold">Локальный счёт только на этом устройстве. Игроки независимы.</p>
+          <div class="flex gap-2">
+            <input id="playerName" type="text" placeholder="Имя игрока" class="flex-1 px-3 py-2 rounded-xl bg-cardBg border border-goldRich/40 text-ivory" />
+            <button id="addPlayerBtn" type="button" class="px-4 py-2 rounded-xl bg-goldWarm text-obsidian font-semibold">+</button>
+          </div>
+          <ul id="scoreList" class="space-y-2"></ul>
+        </section>
+      </main>
+    </div>
+
+    <script src="./assets/ascii-tree.js" defer></script>
+    <script>
+      const GAMES = [
+        { name: "Смехоскоп", url: "https://smehoskop.ru/", tags: ["Бесплатно", "Без регистрации", "Россия"], desc: "Игры для компании: квизы, шпион, шляпа. ТВ + телефоны." },
+        { name: "Salofun", url: "https://salofun.ru/", tags: ["Бесплатно", "Без регистрации", "Россия"], desc: "Онлайн-игры для компании без регистрации и скачивания." },
+        { name: "Сыграемся", url: "https://sygraemsya.ru/", tags: ["Бесплатно", "Без регистрации", "Россия"], desc: "Игры на телефонах за одним столом. Код или QR." },
+        { name: "Детские викторины", url: "https://www.igraemsa.ru/", tags: ["Детям", "Бесплатно"], desc: "Простые вопросы и загадки для детей 8–13 лет." },
+        { name: "Gartic Phone", url: "https://garticphone.com/", tags: ["Бесплатно", "Без регистрации"], desc: "Рисуем и угадываем по цепочке. Очень смешно." },
+        { name: "Codenames", url: "https://codenames.game/", tags: ["Бесплатно", "Без регистрации"], desc: "Командная игра в слова. Для тех, кто любит думать." },
+        { name: "Imposter Game", url: "https://impostergame.net/", tags: ["Бесплатно", "Без регистрации"], desc: "Находим импостера. Есть режимы «Я никогда не» и «Крокодил»." },
+        { name: "Fishbowl", url: "https://fishbowl-game.com/", tags: ["Бесплатно", "Без регистрации"], desc: "Объясняем слова тремя способами. Классика парти." }
+      ];
+
+      function renderGames() {
+        const grid = document.getElementById("gamesGrid");
+        if (!grid) return;
+        grid.innerHTML = GAMES.map(g => `
+          <div class="aristocrat-card rounded-2xl p-5">
+            <h3 class="font-bold text-ivory text-lg mb-2">${g.name}</h3>
+            <div class="flex flex-wrap gap-1.5 mb-3">
+              ${g.tags.map(t => `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emeraldRich/20 text-emeraldRich border border-emeraldRich/30">${t}</span>`).join("")}
+            </div>
+            <p class="text-sm text-sageGold mb-4">${g.desc}</p>
+            <a href="${g.url}" target="_blank" rel="noopener" class="inline-flex items-center justify-center w-full px-4 py-2.5 rounded-xl bg-goldWarm text-obsidian font-semibold text-sm hover:bg-goldRich transition">
+              Перейти →
+            </a>
+          </div>
+        `).join("");
+      }
+
+      const KARAOKE = [
+        { title: "В лесу родилась ёлочка (классика)", url: "https://rutube.ru/search/?query=в+лесу+родилась+ёлочка+караоке" },
+        { title: "Дискотека Авария — Новогодняя", url: "https://rutube.ru/search/?query=дискотека+авария+новогодняя+караоке" },
+        { title: "Расскажи, Снегурочка", url: "https://rutube.ru/search/?query=расскажи+снегурочка+караоке" },
+        { title: "Три белых коня", url: "https://rutube.ru/search/?query=три+белых+коня+караоке" },
+        { title: "Песенка крокодила Гены", url: "https://rutube.ru/search/?query=песенка+крокодила+гены+караоке" },
+        { title: "IOWA — Улыбайся", url: "https://rutube.ru/search/?query=iowa+улыбайся+караоке" },
+        { title: "Jah Khalib — Воу-Воу Палехчэ", url: "https://rutube.ru/search/?query=jah+khalib+воу+воу+палехчэ+караоке" },
+        { title: "KAZKA — Плакала", url: "https://rutube.ru/search/?query=kazka+плакала+караоке" },
+        { title: "Новогодние подборки (топ)", url: "https://rutube.ru/channel/32719004/" },
+        { title: "Советские новогодние хиты", url: "https://rutube.ru/search/?query=советские+новогодние+песни+караоке" }
+      ];
+
+      function renderKaraoke() {
+        const grid = document.getElementById("karaokeGrid");
+        if (!grid) return;
+        grid.innerHTML = KARAOKE.map(k => `
+          <a href="${k.url}" target="_blank" rel="noopener" class="aristocrat-card rounded-2xl p-4 flex items-center justify-between hover:border-goldWarm transition">
+            <span class="font-medium text-ivory">${k.title}</span>
+            <span class="text-goldWarm text-sm">Открыть →</span>
+          </a>
+        `).join("");
+      }
+
+      const FANTS = [
+        "Спеть куплет любой песни, которую назовут гости.",
+        "Сказать тост за соседа слева.",
+        "Рассказать смешную историю из детства.",
+        "Изобразить животное, которое назовут.",
+        "Сделать комплимент каждому за столом.",
+        "Произнести алфавит наоборот.",
+        "Рассказать, что ты делал ровно год назад в эту ночь.",
+        "Изобразить, как ты ешь оливье.",
+        "Назвать 5 фильмов, которые ты смотрел в этом году.",
+        "Сказать 5 добрых слов о человеке слева.",
+        "Изобразить Деда Мороза или Снегурочку.",
+        "Рассказать шутку, которую ты только что придумал.",
+        "Прокричать «С Новым годом!» в комнату.",
+        "Назвать 3 своих любимых песни.",
+        "Изобразить, как ты просыпаешься в понедельник.",
+        "Сказать тост за всю компанию.",
+        "Изобразить любое животное из зоопарка.",
+        "Рассказать, какой подарок ты хочешь в новом году.",
+        "Сделать самое весёлое лицо и показать всем.",
+        "Назвать 5 слов, которые ассоциируются с Новым годом.",
+        "Выпить глоток шампанского (или сока) залпом.",
+        "Съесть кусочек мандарина с кожурой.",
+        "Станцевать 10 секунд под любую музыку.",
+        "Изобразить позу известного художника (как на картине).",
+        "Спеть песню «В лесу родилась ёлочка» до конца.",
+        "Сделать 5 приседаний.",
+        "Рассказать, кого ты хочешь обнять в новом году.",
+        "Изобразить, как ты открываешь шампанское.",
+        "Назвать 5 новогодних фильмов.",
+        "Сказать комплимент человеку справа.",
+        "Изобразить снеговика.",
+        "Рассказать свой самый неловкий момент за этот год.",
+        "Станцевать вальс 15 секунд (можно одному).",
+        "Выпить ещё один глоток (на выбор).",
+        "Изобразить, как ты режешь оливье.",
+        "Назвать 3 свои цели на 2027 год.",
+        "Сделать селфи с самым странным выражением лица.",
+        "Изобразить Деда Мороза, который потерял мешок.",
+        "Рассказать тост в рифму.",
+        "Станцевать как робот 10 секунд.",
+        "Изобразить, как ты ешь селёдку под шубой.",
+        "Назвать 5 вещей, которые ты хочешь оставить в 2026.",
+        "Сказать «С Новым годом» на трёх языках.",
+        "Изобразить Снегурочку, которая замёрзла.",
+        "Рассказать, что ты делал 1 января этого года.",
+        "Станцевать под песню «Расскажи, Снегурочка».",
+        "Выпить тост за здоровье соседа.",
+        "Изобразить, как ты наряжаешь ёлку.",
+        "Назвать 3 своих любимых новогодних блюда.",
+        "Сделать комплимент всем сразу.",
+        "Изобразить, как ты встречаешь Деда Мороза.",
+        "Рассказать шутку про Новый год."
+      ];
+
+      function renderFants() {}
+
+      let fantSpinning = false;
+      document.getElementById("drawFantBtn")?.addEventListener("click", () => {
+        if (fantSpinning) return;
+        fantSpinning = true;
+        const el = document.getElementById("fantResult");
+        if (!el) return;
+        el.innerHTML = '<div class="text-4xl animate-spin inline-block">🎲</div><div class="mt-2 text-sm text-sageGold">Крутим кубик...</div>';
+        setTimeout(() => {
+          const f = FANTS[Math.floor(Math.random() * FANTS.length)];
+          el.innerHTML = `<div class="text-lg font-semibold">${f}</div>`;
+          fantSpinning = false;
+        }, 1200);
+      });
+
+      const TOASTS = [
+        "Пусть 2027 год принесёт вам то, о чём вы тихо мечтали весь 2026!",
+        "За тепло нашего стола и за то, чтобы всегда находились те, с кем хочется встречать новый год!",
+        "Пусть в новом году у вас будет больше причин для смеха, чем для вздохов.",
+        "За то, чтобы все планы, которые мы строили за этим столом, сбылись!",
+        "Пусть каждый день 2027-го будет хоть немного лучше вчерашнего.",
+        "За семью — за то, чтобы в новом году мы чаще собирались за одним столом.",
+        "Пусть удача в 2027 будет находить вас сама, без лишних усилий.",
+        "За новые впечатления и старых друзей. И то, и другое нужно.",
+        "Пусть в новом году у вас будет меньше будильников и больше солнечных дней.",
+        "За то, чтобы каждый за этим столом встретил 2028-й ещё лучше, чем 2027-й.",
+        "Пусть новый год будет щедрым на встречи, улыбки и хорошие новости.",
+        "За смелость делать то, что давно откладывали.",
+        "Пусть в 2027-м у вас будет больше времени на то, что действительно важно.",
+        "За тихие вечера дома и за громкие успехи на работе.",
+        "Пусть новый год принесёт хороших людей и уберёт лишних.",
+        "За то, чтобы мы чаще вспоминали этот вечер с улыбкой.",
+        "Пусть в 2027-м всё задуманное станет проще, а простое — радостным.",
+        "За новые приключения и старые традиции.",
+        "Пусть каждый за этим столом встретит новый год здоровым и счастливым.",
+        "За то, чтобы 2027-й стал годом, который мы будем вспоминать с теплом.",
+        "Пусть удача будет спутницей, а неудачи — редкими гостями.",
+        "За новые цели и за силы их достичь.",
+        "Пусть в новом году у вас будет больше причин сказать «как хорошо, что я здесь».",
+        "За тепло рядом и за смех за столом.",
+        "Пусть 2027-й станет годом, о котором мы скажем: «он был стоящим»."
+      ];
+
+      const LIVE = [
+        { title: "Алиас за столом", type: "сидя", desc: "Объясняем слова соседу. Без телефонов." },
+        { title: "Крокодил", type: "сидя", desc: "Показываем жестами. Все знают правила." },
+        { title: "Я никогда не", type: "сидя", desc: "Классика. Можно в лёгком и взрослом режиме." },
+        { title: "Два правды — одна ложь", type: "сидя", desc: "Рассказываем про себя. Отлично для скромных." },
+        { title: "Категории", type: "сидя", desc: "Называем слова на букву. Быстро и смешно." },
+        { title: "Танец робота", type: "вставая", desc: "Встаём и танцуем 15 секунд. Для разогрева." },
+        { title: "Кто ближе к...", type: "сидя", desc: "Вопросы про компанию. Лёгко вовлекает." },
+        { title: "Испорченный телефон", type: "сидя", desc: "Передаём фразу по кругу шёпотом." },
+        { title: "Следующий тост", type: "сидя", desc: "Каждый говорит короткий тост по очереди." },
+        { title: "Покажи жестом", type: "вставая", desc: "Детский и взрослый вариант." },
+        { title: "Что бы ты сделал...", type: "сидя", desc: "Жизненные и смешные вопросы." },
+        { title: "Мини-квест по квартире", type: "вставая", desc: "Ищем: мандарин, ёлочную игрушку, старую открытку, носок, красный предмет." },
+        { title: "Угадай песню", type: "сидя", desc: "Напеваем мелодию, остальные угадывают." },
+        { title: "Семейный тост", type: "сидя", desc: "Каждый говорит тёплые слова соседу." },
+        { title: "Заморозка", type: "вставая", desc: "Встаём и замираем по команде." }
+      ];
+
+      function renderLive() {
+        const grid = document.getElementById("liveGrid");
+        if (!grid) return;
+        grid.innerHTML = LIVE.map(a => `
+          <div class="aristocrat-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-bold text-ivory">${a.title}</h3>
+              <span class="text-xs px-2 py-1 rounded-full bg-goldWarm/20 text-goldWarm">${a.type}</span>
+            </div>
+            <p class="text-sm text-sageGold">${a.desc}</p>
+          </div>
+        `).join("");
+      }
+
+      let toastSpinning = false;
+      document.getElementById("throwToastBtn")?.addEventListener("click", () => {
+        if (toastSpinning) return;
+        toastSpinning = true;
+        const el = document.getElementById("toastResult");
+        if (!el) return;
+        el.innerHTML = '<div class="text-4xl animate-bounce inline-block">🍾</div><div class="mt-2 text-sm text-sageGold">Открываем шампанское...</div>';
+        setTimeout(() => {
+          const t = TOASTS[Math.floor(Math.random() * TOASTS.length)];
+          el.innerHTML = `<div class="text-lg font-semibold">${t}</div>`;
+          toastSpinning = false;
+        }, 1200);
+      });
+
+      let players = JSON.parse(localStorage.getItem("partyPlayers") || "[]");
+      function renderScores() {
+        const list = document.getElementById("scoreList");
+        if (!list) return;
+        list.innerHTML = players.map((p, i) => `
+          <li class="flex items-center justify-between aristocrat-card rounded-xl p-3">
+            <span class="text-ivory">${p.name}</span>
+            <div class="flex items-center gap-2">
+              <button type="button" class="score-minus px-2 py-1 rounded bg-fieryRed/30" data-i="${i}">−</button>
+              <span class="font-mono text-goldWarm w-8 text-center">${p.score}</span>
+              <button type="button" class="score-plus px-2 py-1 rounded bg-emeraldRich/30" data-i="${i}">+</button>
+              <button type="button" class="score-del text-red-400" data-i="${i}">✕</button>
+            </div>
+          </li>
+        `).join("") || `<li class="text-sageGold">Пока никого нет</li>`;
+        list.querySelectorAll(".score-plus").forEach(b => b.addEventListener("click", () => {
+          players[+b.dataset.i].score++;
+          saveAndRender();
+        }));
+        list.querySelectorAll(".score-minus").forEach(b => b.addEventListener("click", () => {
+          players[+b.dataset.i].score = Math.max(0, players[+b.dataset.i].score - 1);
+          saveAndRender();
+        }));
+        list.querySelectorAll(".score-del").forEach(b => b.addEventListener("click", () => {
+          players.splice(+b.dataset.i, 1);
+          saveAndRender();
+        }));
+      }
+      function saveAndRender() {
+        localStorage.setItem("partyPlayers", JSON.stringify(players));
+        renderScores();
+      }
+      document.getElementById("addPlayerBtn")?.addEventListener("click", () => {
+        const input = document.getElementById("playerName");
+        const name = (input?.value || "").trim();
+        if (!name) return;
+        players.push({ name, score: 0 });
+        if (input) input.value = "";
+        saveAndRender();
+      });
+
+      const sparkCanvas = document.getElementById("sparkCanvas");
+      const sparkCtx = sparkCanvas ? sparkCanvas.getContext("2d") : null;
+      let sparkParticles = [];
+      function resizeSpark() {
+        if (!sparkCanvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        sparkCanvas.width = Math.round(window.innerWidth * dpr);
+        sparkCanvas.height = Math.round(window.innerHeight * dpr);
+        sparkCanvas.style.width = window.innerWidth + "px";
+        sparkCanvas.style.height = window.innerHeight + "px";
+        if (sparkCtx) sparkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeSpark();
+      window.addEventListener("resize", resizeSpark);
+
+      function spawnSparks(x, y, color) {
+        if (!sparkCtx) return;
+        for (let i = 0; i < 18; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.5 + Math.random() * 3.5;
+          sparkParticles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1,
+            life: 0.6 + Math.random() * 0.4,
+            color,
+          });
+        }
+      }
+      function sparkFrame() {
+        if (!sparkCtx) return;
+        sparkCtx.clearRect(0, 0, sparkCanvas.width, sparkCanvas.height);
+        for (let i = sparkParticles.length - 1; i >= 0; i--) {
+          const p = sparkParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.life -= 0.016;
+          if (p.life <= 0) { sparkParticles.splice(i, 1); continue; }
+          sparkCtx.globalAlpha = p.life;
+          sparkCtx.fillStyle = p.color;
+          sparkCtx.beginPath();
+          sparkCtx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+          sparkCtx.fill();
+        }
+        sparkCtx.globalAlpha = 1;
+        requestAnimationFrame(sparkFrame);
+      }
+      if (sparkCtx) requestAnimationFrame(sparkFrame);
+
+      const TAB_COLORS = {
+        games: "#f5c451",
+        live: "#10b981",
+        karaoke: "#f97316",
+        fants: "#dc2626",
+        toasts: "#e6b800",
+        scoreboard: "#d97706",
+      };
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          document.querySelectorAll(".nav-btn").forEach(b => b.dataset.active = "false");
+          btn.dataset.active = "true";
+          document.querySelectorAll(".tab-panel").forEach(p => {
+            p.classList.add("hidden");
+            p.classList.remove("anim-in");
+          });
+          const target = document.getElementById("tab-" + btn.dataset.tab);
+          if (target) {
+            target.classList.remove("hidden");
+            target.classList.add("anim-in");
+          }
+          const rect = btn.getBoundingClientRect();
+          const color = TAB_COLORS[btn.dataset.tab] || "#f5c451";
+          spawnSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, color);
+          document.getElementById("hub")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      renderGames();
+      renderLive();
+      renderKaraoke();
+      renderFants();
+      renderScores();
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+      }
+    </script>
+  </body>
+</html>
