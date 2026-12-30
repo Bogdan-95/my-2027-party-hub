@@ -336,7 +336,7 @@
               <button type="button" class="score-del text-red-400" data-i="${i}">✕</button>
             </div>
           </li>
-        `).join("") || "<li class="text-sageGold">Пока никого нет</li>";
+        `).join("") || `<li class="text-sageGold">Пока никого нет</li>`;
         list.querySelectorAll(".score-plus").forEach(b => b.addEventListener("click", () => {
           players[+b.dataset.i].score++;
           saveAndRender();
