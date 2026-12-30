@@ -12,7 +12,6 @@
   const CODE_CHARS = "01*+#:.^~/\\=";
   const FIRE_CHARS = "*+#.:o01";
 
-  // Simple goat ASCII for 2027 celebration
   const GOAT_ART = [
     "  \\^/  ",
     " (\__/)",
@@ -27,8 +26,8 @@
     style.textContent = `
       #ascii-tree-widget {
         width: 100%;
-        max-width: 720px;
-        margin: 0 auto 12px auto;
+        max-width: 100%;
+        margin: 0 auto 8px auto;
         background: transparent;
         border: none;
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -37,19 +36,20 @@
         display: block;
         width: 100%;
         height: auto;
+        max-height: 70vh;
         cursor: pointer;
       }
       .ascii-hud {
-        padding: 8px 0 4px 0;
+        padding: 6px 0 2px 0;
         text-align: center;
         background: transparent;
       }
       .ascii-countdown {
-        font-size: 13px;
+        font-size: 14px;
         color: #f5c451;
-        letter-spacing: 0.5px;
-        margin-bottom: 8px;
-        text-shadow: 0 0 8px rgba(245, 196, 81, 0.6);
+        letter-spacing: 0.6px;
+        margin-bottom: 6px;
+        text-shadow: 0 0 10px rgba(245, 196, 81, 0.7);
       }
       .ascii-controls {
         display: flex;
@@ -59,13 +59,13 @@
       }
       .ascii-btn {
         appearance: none;
-        border: 1px solid rgba(212, 175, 55, 0.5);
-        background: rgba(13, 74, 48, 0.55);
+        border: 1px solid rgba(212, 175, 55, 0.55);
+        background: rgba(13, 74, 48, 0.6);
         color: #fef3c7;
         font-family: inherit;
-        font-size: 11px;
-        padding: 6px 10px;
-        border-radius: 9px;
+        font-size: 12px;
+        padding: 7px 12px;
+        border-radius: 10px;
         cursor: pointer;
       }
       .ascii-btn:active { transform: scale(0.96); }
@@ -95,7 +95,7 @@
     for (const svg of existingSvgs) {
       const rect = svg.getBoundingClientRect();
       const area = rect.width * rect.height;
-      if (area > bestArea && rect.width >= 80 && rect.height >= 80) {
+      if (area > bestArea && rect.width >= 60 && rect.height >= 60) {
         bestArea = area;
         targetSvg = svg;
       }
@@ -105,8 +105,8 @@
       targetSvg.style.display = "none";
       targetSvg.parentNode.insertBefore(widget, targetSvg);
     } else {
-      const anchor = document.querySelector("header, section, main") || document.body;
-      anchor.insertBefore(widget, anchor.firstChild);
+      const anchor = document.querySelector("#hero, header, section") || document.body;
+      if (anchor) anchor.insertBefore(widget, anchor.firstChild);
     }
 
     startEngine(widget);
@@ -120,11 +120,11 @@
     const btnFirework = widget.querySelector("#ascii-btn-firework");
     const btnDemo = widget.querySelector("#ascii-btn-demo");
 
-    let COLS = 60;
-    const ROWS = 42;
+    let COLS = 72;
+    const ROWS = 58; // taller tree
     let cellW = 8;
-    let cellH = 13;
-    let fontSize = 12;
+    let cellH = 12;
+    let fontSize = 11;
 
     let startTime = performance.now();
     let demoTargetMs = null;
@@ -143,11 +143,11 @@
     let goatAnim = 0;
 
     function resize() {
-      const wrapW = Math.max(280, Math.min(widget.clientWidth || 340, 680));
-      COLS = wrapW < 420 ? 58 : 70;
+      const wrapW = Math.max(300, Math.min(widget.clientWidth || 360, 900));
+      COLS = wrapW < 480 ? 64 : 80;
       cellW = wrapW / COLS;
-      cellH = cellW * 1.55;
-      fontSize = Math.max(9, Math.floor(cellH * 0.95));
+      cellH = cellW * 1.42;
+      fontSize = Math.max(8, Math.floor(cellH * 0.9));
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       const cssH = Math.round(ROWS * cellH);
@@ -164,12 +164,12 @@
 
     function initSnow() {
       snow = [];
-      for (let i = 0; i < 32; i++) {
+      for (let i = 0; i < 40; i++) {
         snow.push({
           x: Math.random() * COLS,
           y: Math.random() * ROWS,
-          vy: 1.2 + Math.random() * 2.0,
-          ch: Math.random() < 0.45 ? "." : "*",
+          vy: 1.0 + Math.random() * 1.8,
+          ch: Math.random() < 0.5 ? "." : "*",
         });
       }
     }
@@ -177,7 +177,7 @@
     function buildTreeGeometry() {
       treeNodes = [];
       const cx = Math.floor(COLS / 2);
-      const starY = 4;
+      const starY = 5;
 
       const starOffsets = [
         [0, -1, "^"], [-1, 0, "<"], [0, 0, "*"], [1, 0, ">"], [0, 1, "v"],
@@ -186,18 +186,18 @@
       for (const [dx, dy, ch] of starOffsets) {
         treeNodes.push({
           tx: cx + dx, ty: starY + dy,
-          sx: cx + (Math.random() - 0.5) * 16, sy: ROWS + 2 + Math.random() * 6,
-          kind: "star", ch, phase: Math.random() * 6.28, delay: 1.4 + Math.random() * 0.3,
+          sx: cx + (Math.random() - 0.5) * 20, sy: ROWS + 3 + Math.random() * 8,
+          kind: "star", ch, phase: Math.random() * 6.28, delay: 2.2 + Math.random() * 0.4,
         });
       }
 
       const tiers = [
-        { y0: 6, h: 4, w0: 1, w1: 5 },
-        { y0: 9, h: 4, w0: 3, w1: 9 },
-        { y0: 12, h: 4, w0: 5, w1: 12 },
-        { y0: 15, h: 4, w0: 7, w1: 15 },
-        { y0: 18, h: 5, w0: 9, w1: 18 },
-        { y0: 22, h: 5, w0: 11, w1: 21 },
+        { y0: 7, h: 5, w0: 1, w1: 6 },
+        { y0: 11, h: 5, w0: 3, w1: 10 },
+        { y0: 15, h: 5, w0: 5, w1: 14 },
+        { y0: 19, h: 5, w0: 7, w1: 18 },
+        { y0: 23, h: 6, w0: 9, w1: 22 },
+        { y0: 28, h: 6, w0: 11, w1: 26 },
       ];
       const used = new Set();
 
@@ -213,33 +213,33 @@
 
             const edge = Math.abs(dx) === half;
             let kind = "foliage";
-            if (!edge && Math.random() < 0.09) kind = "ornament";
+            if (!edge && Math.random() < 0.1) kind = "ornament";
             else if (edge) kind = "edge";
 
-            const progressY = (26 - y) / 20;
+            const progressY = (34 - y) / 28;
             treeNodes.push({
               tx: x, ty: y,
-              sx: cx + (Math.random() - 0.5) * 22,
-              sy: ROWS + 1 + Math.random() * 8,
+              sx: cx + (Math.random() - 0.5) * 28,
+              sy: ROWS + 2 + Math.random() * 10,
               kind,
               ch: edge ? (dx < 0 ? "/" : "\\") : CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)],
               colorIdx: Math.floor(Math.random() * 3),
               phase: Math.random() * 6.28,
-              delay: progressY * 1.3 + Math.random() * 0.2,
+              delay: progressY * 2.8 + Math.random() * 0.35, // slower build
             });
           }
         }
       }
 
-      for (let y = 27; y <= 29; y++) {
+      for (let y = 34; y <= 36; y++) {
         for (let dx = -2; dx <= 2; dx++) {
           treeNodes.push({
             tx: cx + dx, ty: y,
-            sx: cx + dx, sy: ROWS + 3,
+            sx: cx + dx, sy: ROWS + 4,
             kind: "trunk",
             ch: Math.abs(dx) === 2 ? "|" : "#",
             phase: 0,
-            delay: Math.random() * 0.2,
+            delay: Math.random() * 0.3,
           });
         }
       }
@@ -266,7 +266,7 @@
       const gap = 2;
       const totalW = yearStr.length * charW + (yearStr.length - 1) * gap;
       const startX = Math.floor((COLS - totalW) / 2);
-      const startY = 32;
+      const startY = 40;
 
       for (let i = 0; i < yearStr.length; i++) {
         const glyph = FONT_5X7[yearStr[i]];
@@ -278,21 +278,20 @@
               yearNodes.push({
                 tx: gx + c,
                 ty: startY + r,
-                sx: gx + c + (Math.random() - 0.5) * 12,
-                sy: explodeOld ? startY + r - 6 - Math.random() * 6 : ROWS + 2 + Math.random() * 5,
+                sx: gx + c + (Math.random() - 0.5) * 14,
+                sy: explodeOld ? startY + r - 7 - Math.random() * 7 : ROWS + 3 + Math.random() * 6,
                 phase: Math.random() * 6.28,
-                delay: explodeOld ? Math.random() * 0.3 : 0.5 + i * 0.1 + Math.random() * 0.15,
+                delay: explodeOld ? Math.random() * 0.4 : 0.8 + i * 0.15 + Math.random() * 0.2,
               });
             }
           }
         }
       }
 
-      // Build goat when 2027
       goatNodes = [];
       if (yearStr === "2027") {
-        const goatStartX = Math.floor(COLS / 2) - 4;
-        const goatStartY = 31;
+        const goatStartX = Math.floor(COLS / 2) - 5;
+        const goatStartY = 39;
         GOAT_ART.forEach((line, ri) => {
           for (let ci = 0; ci < line.length; ci++) {
             if (line[ci] !== " ") {
@@ -310,13 +309,13 @@
 
     function launchRocket(targetX, targetY, paletteMode) {
       const rx = targetX ?? (6 + Math.random() * (COLS - 12));
-      const ry = targetY ?? (2 + Math.random() * 10);
+      const ry = targetY ?? (2 + Math.random() * 12);
       rockets.push({
-        x: rx + (Math.random() - 0.5) * 5,
+        x: rx + (Math.random() - 0.5) * 6,
         y: ROWS - 1,
         tx: rx,
         ty: ry,
-        vy: -(26 + Math.random() * 9),
+        vy: -(28 + Math.random() * 10),
         palette: paletteMode || (Math.random() < 0.5 ? "gold" : "fire"),
       });
     }
@@ -326,16 +325,16 @@
       const colors = palette === "gold"
         ? ["#fff1b8", "#f5c451", "#d4af37", "#f97316"]
         : ["#ef4444", "#f97316", "#f5c451", "#fff1b8"];
-      const count = 26 + Math.floor(Math.random() * 12);
+      const count = 30 + Math.floor(Math.random() * 14);
       for (let i = 0; i < count; i++) {
-        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
-        const spd = 4.5 + Math.random() * 11;
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const spd = 5 + Math.random() * 13;
         sparks.push({
           x, y,
           vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd * 0.7,
-          life: 0.75 + Math.random() * 0.7,
-          maxLife: 1.45,
+          vy: Math.sin(ang) * spd * 0.72,
+          life: 0.8 + Math.random() * 0.75,
+          maxLife: 1.55,
           color: colors[i % colors.length],
           ch: FIRE_CHARS[i % FIRE_CHARS.length],
         });
@@ -344,14 +343,14 @@
 
     function launchSalvo() {
       const spots = [
-        [COLS * 0.22, 4, "fire"],
-        [COLS * 0.5, 2, "gold"],
-        [COLS * 0.78, 4, "fire"],
-        [COLS * 0.38, 8, "gold"],
-        [COLS * 0.62, 8, "fire"],
+        [COLS * 0.2, 6, "fire"],
+        [COLS * 0.5, 3, "gold"],
+        [COLS * 0.8, 6, "fire"],
+        [COLS * 0.35, 10, "gold"],
+        [COLS * 0.65, 10, "fire"],
       ];
       spots.forEach(([x, y, p], idx) => {
-        setTimeout(() => launchRocket(x, y, p), idx * 160);
+        setTimeout(() => launchRocket(x, y, p), idx * 180);
       });
     }
 
@@ -392,9 +391,9 @@
         launchSalvo();
       }
 
-      if (elapsed > 2.0 && ts > nextAutoFirework) {
+      if (elapsed > 2.5 && ts > nextAutoFirework) {
         launchRocket();
-        nextAutoFirework = ts + (state.is2027 ? 1000 : 2400) + Math.random() * 1200;
+        nextAutoFirework = ts + (state.is2027 ? 1100 : 2600) + Math.random() * 1400;
       }
 
       const wCss = canvas.clientWidth;
@@ -407,7 +406,7 @@
       ctx.textBaseline = "middle";
 
       // Snow
-      ctx.fillStyle = "rgba(255, 241, 184, 0.22)";
+      ctx.fillStyle = "rgba(255, 241, 184, 0.25)";
       for (const s of snow) {
         s.y += s.vy * dt;
         if (s.y > ROWS) { s.y = 0; s.x = Math.random() * COLS; }
@@ -416,7 +415,7 @@
 
       const cx = Math.floor(COLS / 2);
       for (const n of treeNodes) {
-        const localT = Math.max(0, Math.min(1, (elapsed - n.delay) / 0.7));
+        const localT = Math.max(0, Math.min(1, (elapsed - n.delay) / 1.6)); // slower
         if (localT <= 0) continue;
         const ease = 1 - Math.pow(1 - localT, 3);
         const x = n.sx + (n.tx - n.sx) * ease;
@@ -443,12 +442,12 @@
           ctx.shadowBlur = 0;
           ctx.globalAlpha = 1;
         } else {
-          const normY = (n.ty - 6) / 20;
-          const spiralPhase = normY * 13 - elapsed * 2.6;
-          const spiralX = cx + Math.sin(spiralPhase) * (2.5 + normY * 15);
-          const isGarland = Math.cos(spiralPhase) > 0 && Math.abs(n.tx - spiralX) < 1.3;
+          const normY = (n.ty - 7) / 28;
+          const spiralPhase = normY * 14 - elapsed * 2.4;
+          const spiralX = cx + Math.sin(spiralPhase) * (3 + normY * 18);
+          const isGarland = Math.cos(spiralPhase) > 0 && Math.abs(n.tx - spiralX) < 1.4;
 
-          if (isGarland && localT >= 0.92) {
+          if (isGarland && localT >= 0.9) {
             ctx.fillStyle = "#f5c451";
             ctx.shadowColor = "#f5c451";
             ctx.shadowBlur = 6;
@@ -457,7 +456,7 @@
           } else {
             const greens = ["#0f766e", "#15803d", "#22c55e"];
             ctx.fillStyle = n.kind === "edge" ? "#34d399" : greens[(n.colorIdx + Math.floor(elapsed + n.phase)) % 3];
-            const sym = n.kind === "edge" ? n.ch : CODE_CHARS[Math.floor(elapsed * 3.2 + n.phase * 9) % CODE_CHARS.length];
+            const sym = n.kind === "edge" ? n.ch : CODE_CHARS[Math.floor(elapsed * 2.8 + n.phase * 8) % CODE_CHARS.length];
             ctx.fillText(sym, (x + 0.5) * cellW, (y + 0.5) * cellH);
           }
         }
@@ -469,7 +468,7 @@
       ctx.shadowColor = yearGlow;
       ctx.shadowBlur = state.is2027 ? 14 : 7;
       for (const n of yearNodes) {
-        const localT = Math.max(0, Math.min(1, (elapsed - n.delay) / 0.65));
+        const localT = Math.max(0, Math.min(1, (elapsed - n.delay) / 1.1));
         if (localT <= 0) continue;
         const ease = 1 - Math.pow(1 - localT, 3);
         const x = n.sx + (n.tx - n.sx) * ease;
@@ -479,13 +478,13 @@
       }
       ctx.shadowBlur = 0;
 
-      // Animated goat on 2027
+      // Animated goat
       if (state.is2027 && goatNodes.length) {
-        goatAnim += dt * 2.2;
-        const bob = Math.sin(goatAnim) * 0.4;
+        goatAnim += dt * 2.0;
+        const bob = Math.sin(goatAnim) * 0.5;
         ctx.fillStyle = "#f97316";
         ctx.shadowColor = "#ef4444";
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = 9;
         for (const g of goatNodes) {
           ctx.fillText(g.ch, (g.tx + 0.5) * cellW, (g.ty + 0.5 + bob) * cellH);
         }
@@ -509,7 +508,7 @@
         const s = sparks[i];
         s.x += s.vx * dt;
         s.y += s.vy * dt;
-        s.vy += 8 * dt;
+        s.vy += 7 * dt;
         s.life -= dt;
         if (s.life <= 0) {
           sparks.splice(i, 1);
@@ -521,9 +520,8 @@
         ctx.globalAlpha = 1;
       }
 
-      // Update countdown text
       if (countdownEl) {
-        countdownEl.textContent = state.is2027 ? state.subText : state.subText;
+        countdownEl.textContent = state.subText;
       }
 
       requestAnimationFrame(frame);

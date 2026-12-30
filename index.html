@@ -50,10 +50,10 @@
       body {
         background-color: #050b09;
         background-image:
-          radial-gradient(circle at 50% 6%, rgba(16, 185, 129, 0.28) 0%, transparent 48%),
-          radial-gradient(circle at 80% 20%, rgba(245, 196, 81, 0.22) 0%, transparent 42%),
-          radial-gradient(circle at 20% 70%, rgba(239, 68, 68, 0.16) 0%, transparent 40%),
-          radial-gradient(circle at 75% 85%, rgba(249, 115, 22, 0.14) 0%, transparent 38%),
+          radial-gradient(circle at 50% 6%, rgba(16, 185, 129, 0.32) 0%, transparent 48%),
+          radial-gradient(circle at 80% 20%, rgba(245, 196, 81, 0.28) 0%, transparent 42%),
+          radial-gradient(circle at 20% 70%, rgba(239, 68, 68, 0.18) 0%, transparent 40%),
+          radial-gradient(circle at 75% 85%, rgba(249, 115, 22, 0.16) 0%, transparent 38%),
           linear-gradient(180deg, #050b09 0%, #0a1a14 50%, #050b09 100%);
         color: #f8f5ec;
         min-height: 100dvh;
@@ -61,14 +61,14 @@
       }
       .aristocrat-card {
         background: linear-gradient(155deg, rgba(11, 23, 18, 0.94), rgba(6, 14, 11, 0.92));
-        border: 1px solid rgba(230, 184, 0, 0.42);
-        box-shadow: 0 10px 28px -12px rgba(0,0,0,0.7), inset 0 1px 0 rgba(245,196,81,0.1);
+        border: 1px solid rgba(230, 184, 0, 0.45);
+        box-shadow: 0 10px 28px -12px rgba(0,0,0,0.7), inset 0 1px 0 rgba(245,196,81,0.12);
         backdrop-filter: blur(10px);
       }
       .nav-btn[data-active="true"] {
         color: #f5c451;
-        background: rgba(212, 175, 55, 0.18);
-        border-color: rgba(245, 196, 81, 0.6);
+        background: rgba(212, 175, 55, 0.2);
+        border-color: rgba(245, 196, 81, 0.65);
       }
       .safe-top { padding-top: max(0.75rem, var(--safe-top)); }
       .safe-bottom { padding-bottom: max(0.6rem, var(--safe-bottom)); }
@@ -89,9 +89,9 @@
         <div class="font-mono text-[11px] sm:text-xs text-sageGold bg-cardBg/80 border border-goldRich/25 rounded-full px-3 py-1.5">Новогодняя ночь</div>
       </header>
 
-      <div class="relative z-10 flex flex-col items-center text-center my-auto py-3 w-full max-w-3xl">
+      <div class="relative z-10 flex flex-col items-center text-center my-auto py-3 w-full max-w-4xl">
         <div class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.28em] text-goldWarm/90 mb-2">Новогодняя ночь • 2027</div>
-        <!-- ASCII-ёлка вставляется скриптом -->
+        <!-- ASCII-ёлка вставляется скриптом — большая на телефоне -->
         <button id="musicToggleBtn" type="button" class="mb-5 inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-cardBg/90 border border-goldWarm/55 text-goldWarm font-semibold text-sm">
           <span id="musicBtnIcon">🎵</span>
           <span id="musicBtnText">Включить Jingle Bells</span>
@@ -118,13 +118,13 @@
       <main class="flex-1 max-w-6xl w-full mx-auto px-4 pt-6 main-bottom-pad">
         <section id="tab-games" class="tab-panel space-y-5">
           <h2 class="text-2xl font-bold text-ivory">🎮 Браузерные игры</h2>
-          <p class="text-sm text-sageGold">Бесплатные игры без регистрации.</p>
+          <p class="text-sm text-sageGold">Бесплатные игры без регистрации. Открываются прямо в браузере.</p>
           <div id="gamesGrid" class="grid gap-4"></div>
         </section>
 
         <section id="tab-live" class="tab-panel hidden space-y-5">
           <h2 class="text-2xl font-bold text-ivory">🎉 Живые активности</h2>
-          <p class="text-sm text-sageGold">Без телефонов. Сидя или вставая. Для взрослых и детей.</p>
+          <p class="text-sm text-sageGold">Без телефонов. Сидя или вставая. Для взрослых и детей до 13 лет.</p>
           <div id="liveGrid" class="grid gap-4"></div>
         </section>
 
@@ -134,8 +134,7 @@
           <div id="toastResult" class="aristocrat-card rounded-2xl p-5 min-h-[120px] text-center text-ivory"></div>
         </section>
 
-        <!-- Остальные вкладки оставлены для совместимости; полный контент будет добавлен в следующих коммитах -->
-        <section id="tab-karaoke" class="tab-panel hidden"><h2>🎤 Караоке</h2></section>
+        <section id="tab-karaoke" class="tab-panel hidden"><h2>🎤 Караоке</h2><p class="text-sm text-sageGold mt-2">Ссылки на YouTube и RuTube будут добавлены в следующем обновлении.</p></section>
         <section id="tab-fants" class="tab-panel hidden"><h2>🎲 Фанты</h2></section>
         <section id="tab-scoreboard" class="tab-panel hidden"><h2>🏆 Табло</h2></section>
       </main>
@@ -143,7 +142,36 @@
 
     <script src="./assets/ascii-tree.js" defer></script>
     <script>
-      // Минимальная логика вкладок и тостов
+      const GAMES = [
+        { name: "Смехлыст-онлайн", url: "https://smehlist.online/", tags: ["Бесплатно", "Без регистрации"], desc: "Классика для компании. Общая комната, очки, смешные вопросы." },
+        { name: "Шлакоблокунь", url: "https://shlakoblokun.ru/", tags: ["Бесплатно", "Без регистрации"], desc: "Быстрые слова и ассоциации. Отлично для разогрева." },
+        { name: "Gartic Phone", url: "https://garticphone.com/", tags: ["Бесплатно", "Без регистрации"], desc: "Рисуем и угадываем по цепочке. Очень смешно." },
+        { name: "Codenames", url: "https://codenames.game/", tags: ["Бесплатно", "Без регистрации"], desc: "Командная игра в слова. Для тех, кто любит думать." },
+        { name: "BombParty", url: "https://jklm.fun/", tags: ["Бесплатно", "Без регистрации"], desc: "Быстро придумываем слова на букву. Адреналин." },
+        { name: "Imposter Game", url: "https://impostergame.app/", tags: ["Бесплатно", "Без регистрации", "Без пошлости"], desc: "Находим импостера. Есть режимы «Я никогда не» и «Крокодил»." },
+        { name: "Fishbowl", url: "https://fishbowl.online/", tags: ["Бесплатно", "Без регистрации"], desc: "Объясняем слова тремя способами. Классика парти." },
+        { name: "Gaming Couch", url: "https://gamingcouch.com/", tags: ["Бесплатно", "Без регистрации"], desc: "Несколько игр в одном месте. Удобно для компании." }
+      ];
+
+      function renderGames() {
+        const grid = document.getElementById("gamesGrid");
+        if (!grid) return;
+        grid.innerHTML = GAMES.map(g => `
+          <div class="aristocrat-card rounded-2xl p-5">
+            <div class="flex items-start justify-between gap-3 mb-2">
+              <h3 class="font-bold text-ivory text-lg">${g.name}</h3>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-3">
+              ${g.tags.map(t => `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emeraldRich/20 text-emeraldRich border border-emeraldRich/30">${t}</span>`).join("")}
+            </div>
+            <p class="text-sm text-sageGold mb-4">${g.desc}</p>
+            <a href="${g.url}" target="_blank" rel="noopener" class="inline-flex items-center justify-center w-full px-4 py-2.5 rounded-xl bg-goldWarm text-obsidian font-semibold text-sm hover:bg-goldRich transition">
+              Перейти →
+            </a>
+          </div>
+        `).join("");
+      }
+
       const TOASTS = [
         "Пусть 2027 год принесёт вам то, о чём вы тихо мечтали весь 2026!",
         "За тепло нашего стола и за то, чтобы всегда находились те, с кем хочется встречать новый год!",
@@ -210,7 +238,6 @@
         if (el) el.textContent = t;
       });
 
-      // Простая навигация вкладок
       document.querySelectorAll(".nav-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".nav-btn").forEach(b => b.dataset.active = "false");
@@ -221,6 +248,7 @@
         });
       });
 
+      renderGames();
       renderLive();
     </script>
   </body>
