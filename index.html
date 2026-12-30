@@ -50,25 +50,25 @@
       body {
         background-color: #050b09;
         background-image:
-          radial-gradient(circle at 50% 6%, rgba(16, 185, 129, 0.32) 0%, transparent 48%),
-          radial-gradient(circle at 80% 20%, rgba(245, 196, 81, 0.28) 0%, transparent 42%),
-          radial-gradient(circle at 20% 70%, rgba(239, 68, 68, 0.18) 0%, transparent 40%),
-          radial-gradient(circle at 75% 85%, rgba(249, 115, 22, 0.16) 0%, transparent 38%),
+          radial-gradient(circle at 50% 5%, rgba(16, 185, 129, 0.35) 0%, transparent 46%),
+          radial-gradient(circle at 82% 18%, rgba(245, 196, 81, 0.32) 0%, transparent 40%),
+          radial-gradient(circle at 18% 68%, rgba(239, 68, 68, 0.2) 0%, transparent 38%),
+          radial-gradient(circle at 78% 88%, rgba(249, 115, 22, 0.18) 0%, transparent 36%),
           linear-gradient(180deg, #050b09 0%, #0a1a14 50%, #050b09 100%);
         color: #f8f5ec;
         min-height: 100dvh;
         overflow-x: hidden;
       }
       .aristocrat-card {
-        background: linear-gradient(155deg, rgba(11, 23, 18, 0.94), rgba(6, 14, 11, 0.92));
-        border: 1px solid rgba(230, 184, 0, 0.45);
-        box-shadow: 0 10px 28px -12px rgba(0,0,0,0.7), inset 0 1px 0 rgba(245,196,81,0.12);
+        background: linear-gradient(155deg, rgba(11, 23, 18, 0.95), rgba(6, 14, 11, 0.93));
+        border: 1px solid rgba(230, 184, 0, 0.5);
+        box-shadow: 0 12px 32px -14px rgba(0,0,0,0.75), inset 0 1px 0 rgba(245,196,81,0.14);
         backdrop-filter: blur(10px);
       }
       .nav-btn[data-active="true"] {
         color: #f5c451;
-        background: rgba(212, 175, 55, 0.2);
-        border-color: rgba(245, 196, 81, 0.65);
+        background: rgba(230, 184, 0, 0.22);
+        border-color: rgba(245, 196, 81, 0.7);
       }
       .safe-top { padding-top: max(0.75rem, var(--safe-top)); }
       .safe-bottom { padding-bottom: max(0.6rem, var(--safe-bottom)); }
@@ -79,20 +79,20 @@
     <canvas id="sparkCanvas" aria-hidden="true"></canvas>
     <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-cardBg border border-goldWarm/60 text-goldWarm font-mono text-xs opacity-0 pointer-events-none transition-all">Готово!</div>
 
-    <section id="hero" class="relative min-h-[100dvh] flex flex-col items-center justify-between px-4 py-6 safe-top overflow-hidden">
+    <section id="hero" class="relative min-h-[100dvh] flex flex-col items-center justify-between px-3 py-4 safe-top overflow-hidden">
       <canvas id="snowCanvas" aria-hidden="true"></canvas>
       <header class="relative z-10 w-full max-w-5xl flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 font-mono text-xs sm:text-sm text-goldWarm bg-cardBg/85 border border-goldRich/35 rounded-full px-3.5 py-1.5">
+        <div class="flex items-center gap-2 font-mono text-xs sm:text-sm text-goldWarm bg-cardBg/85 border border-goldRich/40 rounded-full px-3.5 py-1.5">
           <span class="w-2 h-2 rounded-full bg-fieryOrange animate-pulse"></span>
           <span>ВСТРЕЧАЕМ 2027</span>
         </div>
-        <div class="font-mono text-[11px] sm:text-xs text-sageGold bg-cardBg/80 border border-goldRich/25 rounded-full px-3 py-1.5">Новогодняя ночь</div>
+        <div class="font-mono text-[11px] sm:text-xs text-sageGold bg-cardBg/80 border border-goldRich/30 rounded-full px-3 py-1.5">Новогодняя ночь</div>
       </header>
 
-      <div class="relative z-10 flex flex-col items-center text-center my-auto py-3 w-full max-w-4xl">
-        <div class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.28em] text-goldWarm/90 mb-2">Новогодняя ночь • 2027</div>
-        <!-- ASCII-ёлка вставляется скриптом — большая на телефоне -->
-        <button id="musicToggleBtn" type="button" class="mb-5 inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-cardBg/90 border border-goldWarm/55 text-goldWarm font-semibold text-sm">
+      <div class="relative z-10 flex flex-col items-center text-center my-auto py-2 w-full max-w-4xl">
+        <div class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.28em] text-goldWarm/90 mb-1">Новогодняя ночь • 2027</div>
+        <!-- ASCII-ёлка на весь экран, кнопки под ней -->
+        <button id="musicToggleBtn" type="button" class="mb-4 inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-cardBg/90 border border-goldWarm/60 text-goldWarm font-semibold text-sm">
           <span id="musicBtnIcon">🎵</span>
           <span id="musicBtnText">Включить Jingle Bells</span>
         </button>
@@ -104,7 +104,7 @@
     </section>
 
     <div id="hub" class="relative z-10 min-h-screen flex flex-col">
-      <nav class="sticky top-0 z-30 bg-obsidian/90 backdrop-blur-lg border-b border-goldRich/25">
+      <nav class="sticky top-0 z-30 bg-obsidian/92 backdrop-blur-lg border-b border-goldRich/30">
         <div class="max-w-6xl mx-auto px-3 py-2 flex gap-1 overflow-x-auto">
           <button type="button" data-tab="games" data-active="true" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium">🎮 Игры</button>
           <button type="button" data-tab="live" data-active="false" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium">🎉 Живые</button>
@@ -118,14 +118,29 @@
       <main class="flex-1 max-w-6xl w-full mx-auto px-4 pt-6 main-bottom-pad">
         <section id="tab-games" class="tab-panel space-y-5">
           <h2 class="text-2xl font-bold text-ivory">🎮 Браузерные игры</h2>
-          <p class="text-sm text-sageGold">Бесплатные игры без регистрации. Открываются прямо в браузере.</p>
+          <p class="text-sm text-sageGold">Бесплатные игры без регистрации. Открываются в новой вкладке.</p>
           <div id="gamesGrid" class="grid gap-4"></div>
         </section>
 
         <section id="tab-live" class="tab-panel hidden space-y-5">
           <h2 class="text-2xl font-bold text-ivory">🎉 Живые активности</h2>
-          <p class="text-sm text-sageGold">Без телефонов. Сидя или вставая. Для взрослых и детей до 13 лет.</p>
+          <p class="text-sm text-sageGold">Без телефонов. Сидя или вставая. Для взрослых и детей.</p>
           <div id="liveGrid" class="grid gap-4"></div>
+        </section>
+
+        <section id="tab-karaoke" class="tab-panel hidden space-y-5">
+          <h2 class="text-2xl font-bold text-ivory">🎤 Караоке</h2>
+          <p class="text-sm text-sageGold">Топ-подборки с RuTube. Нажми и пой.</p>
+          <div id="karaokeGrid" class="grid gap-3"></div>
+          <a href="https://rutube.ru/channel/32719004/" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-goldWarm text-sm underline">Все подборки на RuTube →</a>
+        </section>
+
+        <section id="tab-fants" class="tab-panel hidden space-y-5">
+          <h2 class="text-2xl font-bold text-ivory">🎲 Фанты</h2>
+          <p class="text-sm text-sageGold">Весёлые задания для компании. Без тяжёлых действий.</p>
+          <button id="drawFantBtn" type="button" class="px-5 py-3 rounded-2xl bg-goldWarm text-obsidian font-bold">Вытянуть фант</button>
+          <div id="fantResult" class="aristocrat-card rounded-2xl p-5 min-h-[100px] text-center text-ivory"></div>
+          <div id="fantsList" class="space-y-2 text-sm text-sageGold"></div>
         </section>
 
         <section id="tab-toasts" class="tab-panel hidden space-y-5">
@@ -134,9 +149,15 @@
           <div id="toastResult" class="aristocrat-card rounded-2xl p-5 min-h-[120px] text-center text-ivory"></div>
         </section>
 
-        <section id="tab-karaoke" class="tab-panel hidden"><h2>🎤 Караоке</h2><p class="text-sm text-sageGold mt-2">Ссылки на YouTube и RuTube будут добавлены в следующем обновлении.</p></section>
-        <section id="tab-fants" class="tab-panel hidden"><h2>🎲 Фанты</h2></section>
-        <section id="tab-scoreboard" class="tab-panel hidden"><h2>🏆 Табло</h2></section>
+        <section id="tab-scoreboard" class="tab-panel hidden space-y-5">
+          <h2 class="text-2xl font-bold text-ivory">🏆 Табло</h2>
+          <p class="text-sm text-sageGold">Локальный счёт только на этом устройстве. Игроки независимы.</p>
+          <div class="flex gap-2">
+            <input id="playerName" type="text" placeholder="Имя игрока" class="flex-1 px-3 py-2 rounded-xl bg-cardBg border border-goldRich/40 text-ivory" />
+            <button id="addPlayerBtn" type="button" class="px-4 py-2 rounded-xl bg-goldWarm text-obsidian font-semibold">+</button>
+          </div>
+          <ul id="scoreList" class="space-y-2"></ul>
+        </section>
       </main>
     </div>
 
@@ -158,9 +179,7 @@
         if (!grid) return;
         grid.innerHTML = GAMES.map(g => `
           <div class="aristocrat-card rounded-2xl p-5">
-            <div class="flex items-start justify-between gap-3 mb-2">
-              <h3 class="font-bold text-ivory text-lg">${g.name}</h3>
-            </div>
+            <h3 class="font-bold text-ivory text-lg mb-2">${g.name}</h3>
             <div class="flex flex-wrap gap-1.5 mb-3">
               ${g.tags.map(t => `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emeraldRich/20 text-emeraldRich border border-emeraldRich/30">${t}</span>`).join("")}
             </div>
@@ -171,6 +190,70 @@
           </div>
         `).join("");
       }
+
+      const KARAOKE = [
+        { title: "Дискотека Авария — Новогодняя", url: "https://rutube.ru/video/de316f6d93b1d086740202ebcfea4662" },
+        { title: "IOWA — Улыбайся", url: "https://rutube.ru/video/24bb6a64a841995cf68ec1c1d34d6c8d/" },
+        { title: "IVAN VALEEV — Novella", url: "https://rutube.ru/video/c8ec058c512d829d7996b63acbc0395e/" },
+        { title: "Jah Khalib — Воу-Воу Палехчэ", url: "https://rutube.ru/video/43c15b75d181e3be84c0f3c800018126/" },
+        { title: "Jah Khalib — Лейла", url: "https://rutube.ru/video/b855d3230af06e9ba92af65d958d9fa5/" },
+        { title: "Jah Khalib — Мамасита", url: "https://rutube.ru/video/47a06afb139355f5b154fd9422665bd4/" },
+        { title: "Jah Khalib — Медина", url: "https://rutube.ru/video/e07ea92ccbb6b93aec1bac37ecfb0f9e/" },
+        { title: "Jah Khalib — Созвездие ангела", url: "https://rutube.ru/video/0504e064c94372e9e6d569c3b2016b68/" },
+        { title: "KARA KROSS — Просто друг", url: "https://rutube.ru/video/3fe5f0c52628ac3a8cb8ef57688eb6b8/" },
+        { title: "KAZKA — Плакала (на русском)", url: "https://rutube.ru/video/7eb2b8657e4971de0a4efabbb0c8587a/" },
+        { title: "Kristina Si — Хочу", url: "https://rutube.ru/video/86655fa0dd427a9c0eed0ddd1e821020/" },
+        { title: "Lara Fabian — Je t'aime", url: "https://rutube.ru/video/9a6e5ddce076f17be18fecb6ca93ec31/" },
+        { title: "Linkin Park — Numb", url: "https://rutube.ru/video/f7004c2909b4e366c4ea6603cb2c106a/" },
+        { title: "LIZER — Корабли", url: "https://rutube.ru/video/425f106d93c2c674c1876b264514e425/" },
+        { title: "LIZER — Пачка сигарет", url: "https://rutube.ru/video/272d9f85ee364d04fe67a9b94780cf87/" }
+      ];
+
+      function renderKaraoke() {
+        const grid = document.getElementById("karaokeGrid");
+        if (!grid) return;
+        grid.innerHTML = KARAOKE.map(k => `
+          <a href="${k.url}" target="_blank" rel="noopener" class="aristocrat-card rounded-2xl p-4 flex items-center justify-between hover:border-goldWarm transition">
+            <span class="font-medium text-ivory">${k.title}</span>
+            <span class="text-goldWarm text-sm">Открыть →</span>
+          </a>
+        `).join("");
+      }
+
+      const FANTS = [
+        "Спеть куплет любой песни, которую назовут гости.",
+        "Сказать тост за соседа слева.",
+        "Рассказать смешную историю из детства.",
+        "Изобразить животное, которое назовут.",
+        "Сделать комплимент каждому за столом.",
+        "Произнести алфавит наоборот.",
+        "Рассказать, что ты делал ровно год назад в эту ночь.",
+        "Изобразить, как ты ешь оливье.",
+        "Назвать 5 фильмов, которые ты смотрел в этом году.",
+        "Сказать 5 добрых слов о человеке слева.",
+        "Изобразить Деда Мороза или Снегурочку.",
+        "Рассказать шутку, которую ты только что придумал.",
+        "Прокричать «С Новым годом!» в комнату.",
+        "Назвать 3 своих любимых песни.",
+        "Изобразить, как ты просыпаешься в понедельник.",
+        "Сказать тост за всю компанию.",
+        "Изобразить любое животное из зоопарка.",
+        "Рассказать, какой подарок ты хочешь в новом году.",
+        "Сделать самое весёлое лицо и показать всем.",
+        "Назвать 5 слов, которые ассоциируются с Новым годом."
+      ];
+
+      function renderFants() {
+        const list = document.getElementById("fantsList");
+        if (!list) return;
+        list.innerHTML = FANTS.map((f, i) => `<div class="p-2 rounded-lg bg-cardBg/50">${i+1}. ${f}</div>`).join("");
+      }
+
+      document.getElementById("drawFantBtn")?.addEventListener("click", () => {
+        const f = FANTS[Math.floor(Math.random() * FANTS.length)];
+        const el = document.getElementById("fantResult");
+        if (el) el.textContent = f;
+      });
 
       const TOASTS = [
         "Пусть 2027 год принесёт вам то, о чём вы тихо мечтали весь 2026!",
@@ -238,6 +321,48 @@
         if (el) el.textContent = t;
       });
 
+      // Local scoreboard (no sync)
+      let players = JSON.parse(localStorage.getItem("partyPlayers") || "[]");
+      function renderScores() {
+        const list = document.getElementById("scoreList");
+        if (!list) return;
+        list.innerHTML = players.map((p, i) => `
+          <li class="flex items-center justify-between aristocrat-card rounded-xl p-3">
+            <span class="text-ivory">${p.name}</span>
+            <div class="flex items-center gap-2">
+              <button type="button" class="score-minus px-2 py-1 rounded bg-fieryRed/30" data-i="${i}">−</button>
+              <span class="font-mono text-goldWarm w-8 text-center">${p.score}</span>
+              <button type="button" class="score-plus px-2 py-1 rounded bg-emeraldRich/30" data-i="${i}">+</button>
+              <button type="button" class="score-del text-red-400" data-i="${i}">✕</button>
+            </div>
+          </li>
+        `).join("") || "<li class="text-sageGold">Пока никого нет</li>";
+        list.querySelectorAll(".score-plus").forEach(b => b.addEventListener("click", () => {
+          players[+b.dataset.i].score++;
+          saveAndRender();
+        }));
+        list.querySelectorAll(".score-minus").forEach(b => b.addEventListener("click", () => {
+          players[+b.dataset.i].score = Math.max(0, players[+b.dataset.i].score - 1);
+          saveAndRender();
+        }));
+        list.querySelectorAll(".score-del").forEach(b => b.addEventListener("click", () => {
+          players.splice(+b.dataset.i, 1);
+          saveAndRender();
+        }));
+      }
+      function saveAndRender() {
+        localStorage.setItem("partyPlayers", JSON.stringify(players));
+        renderScores();
+      }
+      document.getElementById("addPlayerBtn")?.addEventListener("click", () => {
+        const input = document.getElementById("playerName");
+        const name = (input?.value || "").trim();
+        if (!name) return;
+        players.push({ name, score: 0 });
+        if (input) input.value = "";
+        saveAndRender();
+      });
+
       document.querySelectorAll(".nav-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".nav-btn").forEach(b => b.dataset.active = "false");
@@ -250,6 +375,9 @@
 
       renderGames();
       renderLive();
+      renderKaraoke();
+      renderFants();
+      renderScores();
     </script>
   </body>
 </html>
